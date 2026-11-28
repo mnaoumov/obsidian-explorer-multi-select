@@ -21,8 +21,10 @@ import {
 } from 'vitest';
 
 import type { ExplorerBatchDelete } from '../batch-delete/explorer-batch-delete.ts';
+import type { FakeResizeObserver } from '../test-helpers/fake-resize-observer.test.helper.ts';
 
 import { FakeExplorerView } from '../test-helpers/fake-explorer-tree.test.helper.ts';
+import { stubResizeObserver } from '../test-helpers/fake-resize-observer.test.helper.ts';
 import { ExplorerSelectionModeComponent } from './explorer-selection-mode-component.ts';
 
 interface BookmarksLike {
@@ -45,6 +47,7 @@ describe('ExplorerSelectionModeComponent', () => {
   let isMobile: boolean;
   let modes: ExplorerSelectionModeComponent[];
   let shouldEnterOnLongPress: boolean;
+  let resizeObservers: readonly FakeResizeObserver[];
   let view: FakeExplorerView;
 
   beforeEach(() => {
@@ -58,6 +61,7 @@ describe('ExplorerSelectionModeComponent', () => {
     modes = [];
     shouldEnterOnLongPress = true;
     view = new FakeExplorerView();
+    resizeObservers = stubResizeObserver();
   });
 
   afterEach(() => {
@@ -66,6 +70,7 @@ describe('ExplorerSelectionModeComponent', () => {
       mode.unload();
     }
     view.containerEl.remove();
+    vi.unstubAllGlobals();
   });
 
   function actionButton(action: string): HTMLElement {
@@ -163,6 +168,40 @@ describe('ExplorerSelectionModeComponent', () => {
     mode.enter();
     mode.enter();
     expect(view.containerEl.querySelectorAll('.explorer-multi-select-action-bar')).toHaveLength(1);
+  });
+
+  it('puts the bar before the tree, so the tree stays the view\'s last child', () => {
+    const mode = loadMode();
+    mode.enter();
+
+    const actionBarEl = view.containerEl.querySelector('.explorer-multi-select-action-bar');
+    expect(actionBarEl?.nextElementSibling).toBe(view.tree.containerEl);
+    expect(view.containerEl.lastElementChild).toBe(view.tree.containerEl);
+  });
+
+  it('appends the bar when the view has no tree element to put it before', () => {
+    view.tree.containerEl.remove();
+    const mode = loadMode();
+    mode.enter();
+
+    expect(view.containerEl.lastElementChild?.hasClass('explorer-multi-select-action-bar')).toBe(true);
+  });
+
+  it('keeps the bar\'s measured height on the view while the mode is on', () => {
+    const mode = loadMode();
+    mode.enter();
+
+    const actionBarEl = view.containerEl.querySelector('.explorer-multi-select-action-bar');
+    expect(resizeObservers).toHaveLength(1);
+    const [observer] = resizeObservers;
+    expect(observer?.targets).toEqual([actionBarEl]);
+    vi.spyOn(castTo<HTMLElement>(actionBarEl), 'offsetHeight', 'get').mockReturnValue(84);
+    observer?.callback([], castTo<ResizeObserver>(observer));
+    expect(view.containerEl.style.getPropertyValue('--explorer-multi-select-action-bar-height')).toBe('84px');
+
+    mode.exit();
+    expect(observer?.isDisconnected).toBe(true);
+    expect(view.containerEl.style.getPropertyValue('--explorer-multi-select-action-bar-height')).toBe('');
   });
 
   it('removes its button and its bar on unload, and keeps the selection', () => {

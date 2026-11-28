@@ -36,6 +36,7 @@ import {
   createKeyboardEvent,
   FakeExplorerView
 } from '../test-helpers/fake-explorer-tree.test.helper.ts';
+import { stubResizeObserver } from '../test-helpers/fake-resize-observer.test.helper.ts';
 import { ExplorerSelectionComponent } from './explorer-selection-component.ts';
 
 interface InternalPluginsHolder {
@@ -60,6 +61,7 @@ describe('ExplorerSelectionComponent', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    stubResizeObserver();
     app = App.createConfigured__();
     leaves = [];
     settings = new PluginSettings();
@@ -75,6 +77,7 @@ describe('ExplorerSelectionComponent', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   function addExplorer(): FakeExplorerView['tree'] {

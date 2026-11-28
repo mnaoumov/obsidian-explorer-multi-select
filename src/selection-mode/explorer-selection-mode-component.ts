@@ -7,6 +7,7 @@ import type {
 
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import {
   Menu,
@@ -41,6 +42,11 @@ import {
  */
 const MOVE_MENU_ITEM_ICON_CLASS = 'lucide-folder-tree';
 
+/**
+ * The action bar's measured height, which the styles keep free under the tree's last row while the bar floats.
+ */
+const ACTION_BAR_HEIGHT_CSS_PROPERTY = '--explorer-multi-select-action-bar-height';
+
 interface ActionButton {
   readonly el: HTMLElement;
   readonly isAvailable: () => boolean;
@@ -63,7 +69,8 @@ interface ExplorerSelectionModeComponentConstructorParams {
 
 /**
  * The touch selection mode of one File explorer. While it is on, every row shows a checkbox, a tap toggles
- * the row instead of opening it, and an action bar under the tree counts the selection and acts on it.
+ * the row instead of opening it, and an action bar counts the selection and acts on it. The bar sits under the
+ * tree, and on a phone it floats at the bottom of the drawer in place of the explorer's own buttons.
  *
  * The actions are core's own, except Delete: the bar runs the same Move and Bookmark the context menu runs,
  * Delete asks once for the whole selection, and More opens the context menu, so every plugin that adds to it
@@ -81,6 +88,7 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
 
   private _isActive = false;
   private actionBarEl: HTMLElement | null = null;
+  private actionBarResizeObserver: null | ResizeObserver = null;
   private readonly actionButtons: ActionButton[] = [];
   private readonly app: App;
   private readonly batchDelete: ExplorerBatchDelete;
@@ -189,8 +197,18 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
   }
 
   private createActionBar(): void {
-    const actionBarEl = this.view.containerEl.createDiv({ cls: 'explorer-multi-select-action-bar' });
+    const actionBarEl = createDiv({ cls: 'explorer-multi-select-action-bar' });
+    // Before the tree, so the tree stays the view's last child: on a phone, Obsidian reserves the space under its
+    // Floating buttons with `.nav-header ~ div:last-child`, and a bar after the tree took that padding itself. CSS
+    // `order` still draws the bar under the tree where it is not floating.
+    const treeEl = this.view.containerEl.querySelector(':scope > .nav-files-container');
+    if (treeEl) {
+      treeEl.before(actionBarEl);
+    } else {
+      this.view.containerEl.append(actionBarEl);
+    }
     this.actionBarEl = actionBarEl;
+    this.observeActionBarHeight(actionBarEl);
     this.countEl = actionBarEl.createDiv({ cls: 'explorer-multi-select-action-bar-count' });
 
     const buttonsEl = actionBarEl.createDiv({ cls: 'explorer-multi-select-action-bar-buttons' });
@@ -263,6 +281,9 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
     this._isActive = false;
     this.view.containerEl.removeClass('explorer-multi-select-selection-mode');
     this.toggleButtonEl?.removeClass('is-active');
+    this.actionBarResizeObserver?.disconnect();
+    this.actionBarResizeObserver = null;
+    this.view.containerEl.setCssProps({ [ACTION_BAR_HEIGHT_CSS_PROPERTY]: '' });
     this.actionBarEl?.remove();
     this.actionBarEl = null;
     this.countEl = null;
@@ -279,6 +300,18 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
       // A later Obsidian may change the icon; the menu still offers the move.
       this.openContextMenu(mouseEvent);
     }
+  }
+
+  // On a phone the bar floats over the bottom of the tree, which keeps that much room under its last row. The
+  // Bar's height changes when its buttons wrap, so it is measured rather than guessed.
+  private observeActionBarHeight(actionBarEl: HTMLElement): void {
+    const containerEl = this.view.containerEl;
+    // The explorer can live in a popout window, whose own `ResizeObserver` watches its elements.
+    const observer = new (castTo<typeof globalThis>(containerEl.win).ResizeObserver)(() => {
+      containerEl.setCssProps({ [ACTION_BAR_HEIGHT_CSS_PROPERTY]: `${String(actionBarEl.offsetHeight)}px` });
+    });
+    observer.observe(actionBarEl);
+    this.actionBarResizeObserver = observer;
   }
 
   private onClick(mouseEvent: MouseEvent): void {
