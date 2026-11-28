@@ -23,6 +23,14 @@ import {
 // Isolation: `npx vitest run --project integration-tests:android src/long-press-selection-mode.android.integration.test.ts`.
 // Each closure keeps its waits under the transport's 30 s cap, so each long-press runs in a closure of its own.
 
+interface FloatingActionBarLayout {
+  readonly barTop: number;
+  readonly gapBelowBar: number;
+  readonly lastRowBottom: number;
+  readonly navButtonsDisplay: string;
+  readonly position: string;
+}
+
 interface LongPressInput {
   // What the long-press must lead to: core's menu, or the selection mode with the row selected.
   readonly expected: 'menu' | 'selection-mode';
@@ -61,6 +69,19 @@ describe('long-press selection mode in the File explorer', () => {
     expect(afterFirstLongPress).toEqual({ hasMenu: false, isActive: true, paths: [path] });
     expect(afterSecondLongPress.hasMenu).toBe(true);
     expect(afterSecondLongPress.isActive).toBe(true);
+  });
+
+  it('floats the action bar at the bottom of the drawer in place of the explorer\'s buttons, clear of the last row', async () => {
+    await evalInObsidian({ callback: resetDrawer, vaultPath: getTemporaryVault().path });
+    const layout = await evalInObsidian({ callback: measureFloatingActionBar, vaultPath: getTemporaryVault().path });
+
+    expect(layout.position).toBe('absolute');
+    expect(layout.navButtonsDisplay).toBe('none');
+    // The pill sits a small margin above the bottom of the explorer, not with an empty band under it.
+    expect(layout.gapBelowBar).toBeGreaterThanOrEqual(0);
+    expect(layout.gapBelowBar).toBeLessThan(24);
+    // Scrolled to the end, the tree's last row ends above the pill.
+    expect(layout.lastRowBottom).toBeLessThanOrEqual(layout.barTop);
   });
 
   it('leaves the long-press to core\'s menu while its setting is off', async () => {
@@ -168,6 +189,71 @@ async function longPressRow({ app, expected, lib: { clickElement, pressKey, wait
       await waitUntil({ predicate: isReady, timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS });
     } catch (error) {
       throw new Error(`Timed out waiting for ${step}. collapsed=${String(app.workspace.leftSplit.collapsed)} modal=${String(document.querySelector('.modal-container') !== null)} menu=${String(hasMenu())}`, { cause: error });
+    }
+  }
+}
+
+// Turns the mode on with the drawer open, scrolls the tree to its end and measures the bar against the explorer and
+// The tree's last row. The mode is left on; the suite's reset turns it off.
+async function measureFloatingActionBar({ app, lib: { waitUntil } }: CommonArguments): Promise<FloatingActionBarLayout> {
+  const WAIT_TIMEOUT_IN_MILLISECONDS = 3000;
+  // Enough rows that the tree scrolls on any phone, so its end really meets the pill.
+  const NOTE_COUNT = 40;
+  const FOLDER_PATH = 'ems-floating-bar';
+  const RENDER_DELAY_IN_MILLISECONDS = 500;
+  if (app.vault.getAbstractFileByPath(FOLDER_PATH) === null) {
+    await app.vault.createFolder(FOLDER_PATH);
+  }
+  for (let index = 0; index < NOTE_COUNT; index++) {
+    const path = `${FOLDER_PATH}/note-${String(index).padStart(2, '0')}.md`;
+    if (app.vault.getAbstractFileByPath(path) === null) {
+      await app.vault.create(path, 'note');
+    }
+  }
+  const leaf = app.workspace.getLeavesOfType('file-explorer')[0];
+  if (!leaf) {
+    throw new Error('No File explorer leaf.');
+  }
+  await leaf.loadIfDeferred();
+  const view = leaf.view as FileExplorerView;
+  await waitFor('the folder row', () => view.fileItems[FOLDER_PATH] !== undefined);
+  await (view.fileItems[FOLDER_PATH] as FolderTreeItem).setCollapsed(false);
+  app.workspace.leftSplit.expand();
+  await app.workspace.revealLeaf(leaf);
+  await waitFor('the explorer on screen', () => !app.workspace.leftSplit.collapsed && view.containerEl.getBoundingClientRect().width > 0);
+
+  app.commands.executeCommandById('explorer-multi-select:toggle-selection-mode');
+  const barEl = view.containerEl.querySelector('.explorer-multi-select-action-bar');
+  const treeEl = view.containerEl.querySelector('.nav-files-container');
+  const navButtonsEl = view.containerEl.querySelector('.nav-buttons-container');
+  if (!(barEl instanceof HTMLElement) || !(treeEl instanceof HTMLElement) || !(navButtonsEl instanceof HTMLElement)) {
+    throw new TypeError('No action bar, tree or nav buttons in the explorer.');
+  }
+  // The tree's padding follows the bar's measured height, which the observer sets after the bar is laid out.
+  await waitFor('the bar height', () => view.containerEl.style.getPropertyValue('--explorer-multi-select-action-bar-height') !== '');
+
+  treeEl.scrollTop = treeEl.scrollHeight;
+  // The tree renders the rows that scrolled into view on its next frame.
+  await sleep(RENDER_DELAY_IN_MILLISECONDS);
+  const rows = [...treeEl.querySelectorAll('.tree-item-self')];
+  const lastRowEl = rows.at(-1);
+  if (!lastRowEl) {
+    throw new Error('The tree has no rows.');
+  }
+  const barRect = barEl.getBoundingClientRect();
+  return {
+    barTop: barRect.top,
+    gapBelowBar: view.containerEl.getBoundingClientRect().bottom - barRect.bottom,
+    lastRowBottom: lastRowEl.getBoundingClientRect().bottom,
+    navButtonsDisplay: getComputedStyle(navButtonsEl).display,
+    position: getComputedStyle(barEl).position
+  };
+
+  async function waitFor(step: string, isReady: () => boolean): Promise<void> {
+    try {
+      await waitUntil({ predicate: isReady, timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS });
+    } catch (error) {
+      throw new Error(`Timed out waiting for ${step}.`, { cause: error });
     }
   }
 }
