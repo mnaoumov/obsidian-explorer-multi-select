@@ -15,7 +15,7 @@ caption: Select by extension in the rule folder
 await require('/demoSetup.ts').runCommandInFolder(app, 'Materials/04 Select by rule', 'select-by-extension');
 ```
 
-Manual equivalent: click a row in `Materials/04 Select by rule`, then run **`Explorer Multi-Select`: Select by extension** from the Command Palette (`Ctrl+P` / `Cmd+P`).
+Manual equivalent: click a row in `Materials/04 Select by rule`, then run `Explorer Multi-Select: Select by extension` from the Command Palette (`Ctrl+P` / `Cmd+P`).
 
 Type `canvas` and press **Select**: only **Roadmap** is selected. Run it again with **Include subfolders** ticked and **Old roadmap** joins it. Several extensions go in one line, such as `md, canvas`. This rule selects files only.
 
@@ -28,7 +28,7 @@ caption: Select by glob pattern in the rule folder
 await require('/demoSetup.ts').runCommandInFolder(app, 'Materials/04 Select by rule', 'select-by-glob-pattern');
 ```
 
-Manual equivalent: run **`Explorer Multi-Select`: Select by glob pattern** with a row of the folder focused.
+Manual equivalent: run `Explorer Multi-Select: Select by glob pattern` with a row of the folder focused.
 
 A pattern without a `/` matches the name, so `*a*` selects every row whose name contains an `a`, folders included. A pattern with a `/` matches the path relative to the folder, so `Archive/*` with **Include subfolders** ticked selects what is in `Archive`. Matching ignores case.
 
@@ -41,7 +41,7 @@ caption: Select by property value in the rule folder
 await require('/demoSetup.ts').runCommandInFolder(app, 'Materials/04 Select by rule', 'select-by-property-value');
 ```
 
-Manual equivalent: run **`Explorer Multi-Select`: Select by property value** with a row of the folder focused.
+Manual equivalent: run `Explorer Multi-Select: Select by property value` with a row of the folder focused.
 
 Pick `status` from the list, then type `done`: **Beta** is selected, and **Delta** too with **Include subfolders** ticked. Leave the value empty to select every note that has the property, which leaves out **Gamma**. This rule selects files only.
 
@@ -65,7 +65,7 @@ caption: Select the files matching the filter
 require('/demoSetup.ts').runCommand(app, 'select-filter-matches');
 ```
 
-Manual equivalent: run **`Explorer Multi-Select`: Select files matching the filter** from the Command Palette.
+Manual equivalent: run `Explorer Multi-Select: Select files matching the filter` from the Command Palette.
 
 **Roadmap** and **Old roadmap** are now selected. Clear the filter and they stay selected:
 
@@ -87,7 +87,7 @@ caption: Invert the selection
 require('/demoSetup.ts').runCommand(app, 'invert-selection');
 ```
 
-Manual equivalent: run **`Explorer Multi-Select`: Invert selection** from the Command Palette, or press **Invert selection** in the action bar of [01 Selection mode](<./01 Selection mode.md>).
+Manual equivalent: run `Explorer Multi-Select: Invert selection` from the Command Palette, or press **Invert selection** in the action bar of [01 Selection mode](<./01 Selection mode.md>).
 
 Every row the File explorer shows that was not selected now is, and the rows that were selected are not.
 
