@@ -307,7 +307,7 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
   private observeActionBarHeight(actionBarEl: HTMLElement): void {
     const containerEl = this.view.containerEl;
     // The explorer can live in a popout window, whose own `ResizeObserver` watches its elements.
-    const observer = new (castTo<typeof globalThis>(containerEl.win).ResizeObserver)(() => {
+    const observer = new (castTo<typeof window>(containerEl.win).ResizeObserver)(() => {
       containerEl.setCssProps({ [ACTION_BAR_HEIGHT_CSS_PROPERTY]: `${String(actionBarEl.offsetHeight)}px` });
     });
     observer.observe(actionBarEl);

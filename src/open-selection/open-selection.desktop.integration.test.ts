@@ -69,6 +69,10 @@ describe('open the File explorer\'s selection', () => {
           }
         });
         windowLeaf?.getContainer().win.close();
+        // Left open, the files would be what the next suite finds in the active tab.
+        for (const openedLeaf of PATHS.flatMap((path) => findLeaves(path))) {
+          openedLeaf.detach();
+        }
         tree.clearSelectedDoms();
 
         return { menuTitles, tabPaths, windowPaths, windowTabCount };
@@ -103,7 +107,16 @@ describe('open the File explorer\'s selection', () => {
           }
           const rowEl = (getItem(PATHS[0] ?? '') as FileTreeItem).selfEl;
           tree.setFocusedItem(getItem(PATHS[0] ?? '') as FileTreeItem, true);
-          await wait(() => rowEl.getBoundingClientRect().height > 0);
+          // The folder slides open after the scroll, which can push the row below the visible part of the tree, so it
+          // Is scrolled back until it stays in view.
+          let lastTop = NaN;
+          await wait(() => {
+            rowEl.scrollIntoView({ block: 'center' });
+            const rect = rowEl.getBoundingClientRect();
+            const isStill = rect.height > 0 && rect.top === lastTop;
+            lastTop = rect.top;
+            return isStill && rect.bottom <= tree.containerEl.getBoundingClientRect().bottom;
+          });
           await clickElement({ button: 'right', element: rowEl });
           await wait(() => document.querySelector('.menu') !== null);
           return [...document.querySelectorAll('.menu .menu-item')].map((el) => el.textContent).filter((title) => title.startsWith('Open 3'));

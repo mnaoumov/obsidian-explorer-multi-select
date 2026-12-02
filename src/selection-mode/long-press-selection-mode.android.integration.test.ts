@@ -223,6 +223,8 @@ async function measureFloatingActionBar({ app, lib: { waitUntil } }: CommonArgum
   await waitFor('the explorer on screen', () => !app.workspace.leftSplit.collapsed && view.containerEl.getBoundingClientRect().width > 0);
 
   app.commands.executeCommandById('explorer-multi-select:toggle-selection-mode');
+  // The command shows the explorer first, so the mode turns on a moment later.
+  await waitFor('the action bar', () => view.containerEl.querySelector('.explorer-multi-select-action-bar') !== null);
   const barEl = view.containerEl.querySelector('.explorer-multi-select-action-bar');
   const treeEl = view.containerEl.querySelector('.nav-files-container');
   const navButtonsEl = view.containerEl.querySelector('.nav-buttons-container');
@@ -241,13 +243,17 @@ async function measureFloatingActionBar({ app, lib: { waitUntil } }: CommonArgum
     throw new Error('The tree has no rows.');
   }
   const barRect = barEl.getBoundingClientRect();
-  return {
+  const layout: FloatingActionBarLayout = {
     barTop: barRect.top,
     gapBelowBar: view.containerEl.getBoundingClientRect().bottom - barRect.bottom,
     lastRowBottom: lastRowEl.getBoundingClientRect().bottom,
     navButtonsDisplay: getComputedStyle(navButtonsEl).display,
     position: getComputedStyle(barEl).position
   };
+  // Left open, its rows would push the next test's row out of the rendered part of the tree.
+  await (view.fileItems[FOLDER_PATH] as FolderTreeItem).setCollapsed(true);
+  treeEl.scrollTop = 0;
+  return layout;
 
   async function waitFor(step: string, isReady: () => boolean): Promise<void> {
     try {
