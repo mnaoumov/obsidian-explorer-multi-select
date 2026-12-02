@@ -30,19 +30,19 @@
       "section": "overrides",
       "why": "Clears GHSA-ggr8-5vv4-36mx (stack exhaustion merging recursive object graphs), patched in 8.0.0. @wdio/utils declares ^7.0.3 up to 9.30, and obsidian-integration-testing pins webdriverio 9.27.0, so no direct bump reaches it and `npm audit fix --force` only offers a downgrade of obsidian-integration-testing to 1.1.2. The forced major is safe for these consumers: 8.0.0 breaks by renaming the mergeInfo system and aligning the customization shorthand, and both surfaces were measured to behave identically on 7.1.6 and 8.0.1 in the exact shapes the tree uses -- @wdio/config's `deepmergeCustom` with a `mergeArrays` handler reading `meta.key` and returning `utils.actions.defaultMerge`, and webdriver's `deepmergeCustom({ mergeArrays: false })`. A scan of the whole installed tree found no other binding than `deepmerge` and `deepmergeCustom`."
     },
+    "glob": {
+      "section": "overrides",
+      "why": "Clears GHSA-3g3m-2fjr-6pw4 (AbortSignal cancellation bypass, glob >=9 <13.0.7 and 14.0.0 - 14.0.1) and GHSA-qxr8-q827-836c (ignore patterns lack the braceExpandMax limit, glob 13.0.5 - 14.0.5). The latest obsidian-integration-testing pins webdriverio 9.27.0, whose @wdio/config and archiver-utils still require glob ^10.2.2 and ^10.0.0, and linkinator 8.1.0 requires glob ^13.0.0. @wdio/config and archiver-utils call only the retained sync API, linkinator only the named async `glob`, and glob 15 keeps both with its CommonJS build. No direct dependency update reaches the fix. NEVER take the `npm audit fix --force` remedy: it proposes downgrading obsidian-integration-testing and linkinator.",
+      "check": "node -e \"const fs=require('node:fs');for(const p of ['@wdio/config','archiver-utils','linkinator'])console.log(JSON.parse(fs.readFileSync('node_modules/'+p+'/package.json','utf8')).dependencies.glob)\"",
+      "expect": "^10.2.2\n^10.0.0\n^13.0.0",
+      "manualCheck": "Remove the override when all three consumers admit >=14.0.6. Re-run npm audit, the project gate and a glob smoke of all three consumers."
+    },
     "katex": {
       "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/micromark-extension-math/package.json','utf8')).dependencies.katex)\"",
       "expect": "^0.16.0",
       "manualCheck": "The check reads the range micromark-extension-math declares, which is what makes the override necessary. When it admits 0.18.2 or later, delete the override and this entry together, then confirm with `npm audit` and `npm run lint:md`.",
       "section": "overrides",
       "why": "Clears GHSA-238p-pmpm-9mq7 (KaTeX prototype pollution bypassing trust restrictions, >=0.11.0 <0.18.2). Reached only through the toolkit packages and markdownlint-cli2 -> markdownlint -> micromark-extension-math@3.1.0, its newest release, which declares katex ^0.16.0, so no direct bump reaches the fix. The 0.x minor jump is safe because nothing here runs KaTeX: markdownlint imports only `math`, the micromark syntax extension, and katex is required solely by the `mathHtml` half, which markdownlint never loads. Never take the `npm audit fix --force` remedy: it downgrades markdownlint."
-    },
-    "moment": {
-      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/eslint-plugin-obsidianmd/node_modules/obsidian/package.json','utf8')).dependencies.moment)\"",
-      "expect": "2.29.4",
-      "manualCheck": "The check reads the moment pin of the obsidian copy eslint-plugin-obsidianmd brings, which is what makes the override necessary. When eslint-plugin-obsidianmd moves to an obsidian that pins moment 2.31.0 or later, delete the override and this entry.",
-      "section": "overrides",
-      "why": "Clears GHSA-4p3w-j4w9-5jqw (moment path traversal via a crafted non-string locale name, 2.29.2 - 2.30.1), patched in 2.31.0. Reached only through @mnaoumov/obsidian-dev-toolkit -> eslint-plugin-obsidianmd -> obsidian 1.12.3, which EXACT-pins moment 2.29.4; eslint-plugin-obsidianmd is on its newest release, so no direct bump gets there. That copy is loaded only by the lint rules, never shipped: at runtime the plugin gets `moment` from Obsidian itself. Never take the `npm audit fix --force` remedy: it downgrades @mnaoumov/obsidian-dev-toolkit."
     },
     "typescript": {
       "check": "node -e \"process.stdout.write(require('typescript-eslint/package.json').peerDependencies.typescript)\"",

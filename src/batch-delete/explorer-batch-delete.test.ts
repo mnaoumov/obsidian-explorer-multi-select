@@ -50,7 +50,7 @@ describe('ExplorerBatchDelete', () => {
 
   function add(path: string, parent?: FileTreeItemParent): ExplorerTreeItem {
     const file = ensureNonNullable(app.vault.getAbstractFileByPath(path));
-    const item = 'children' in file ? view.tree.addFolder(path, parent) : view.tree.addFile(path, parent);
+    const item = 'children' in file ? view.tree.addFolder(path, { parent }) : view.tree.addFile(path, { parent });
     castTo<ItemWithFile>(item).file = file;
     return item;
   }

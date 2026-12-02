@@ -71,7 +71,7 @@ describe('select-by-rule', () => {
   describe('createGlobRule', () => {
     it('matches the name when the pattern has no slash, files and folders alike', () => {
       const folder = tree.addFolder('drafts');
-      tree.addFile('Draft-1.md', folder);
+      tree.addFile('Draft-1.md', { parent: folder });
       tree.addFile('final.md');
       tree.addFolder('draft-old');
 
@@ -80,9 +80,9 @@ describe('select-by-rule', () => {
 
     it('matches the path relative to the folder when the pattern has a slash', () => {
       const folder = tree.addFolder('notes');
-      const sub = tree.addFolder('sub', folder);
-      tree.addFile('a.md', sub);
-      tree.addFile('b.md', folder);
+      const sub = tree.addFolder('sub', { parent: folder });
+      tree.addFile('a.md', { parent: sub });
+      tree.addFile('b.md', { parent: folder });
 
       expect(matchNames(createGlobRule('sub/*.md'), folder)).toEqual(['notes/sub/a.md']);
       expect(matchNames(createGlobRule('**/*.md'), folder)).toEqual(['notes/sub/a.md', 'notes/b.md']);
@@ -144,11 +144,11 @@ describe('select-by-rule', () => {
 
   describe('getCandidateItems', () => {
     it('takes the children, or everything under the folder, and leaves hidden rows out', () => {
-      const folder = tree.addFolder('folder', tree.root, { isCollapsed: true });
-      tree.addFile('inside.md', folder);
+      const folder = tree.addFolder('folder', { isCollapsed: true });
+      tree.addFile('inside.md', { parent: folder });
       tree.addFile('top.md');
-      tree.addFile('filtered.md', tree.root, { isFilteredOut: true });
-      tree.addFile('hidden.md', tree.root, { isHidden: true });
+      tree.addFile('filtered.md', { isFilteredOut: true });
+      tree.addFile('hidden.md', { isHidden: true });
 
       expect(getCandidateItems(tree.root, false).map((item) => item.file.name)).toEqual(['folder', 'top.md']);
       expect(getCandidateItems(tree.root, true).map((item) => item.file.name)).toEqual(['folder', 'inside.md', 'top.md']);
@@ -159,10 +159,10 @@ describe('select-by-rule', () => {
     it('uses the focused folder, the focused file\'s folder, or the root', () => {
       const view = new FakeExplorerView(tree).asView();
       const folder = tree.addFolder('folder');
-      const file = tree.addFile('file.md', folder);
+      const file = tree.addFile('file.md', { parent: folder });
       const topFile = tree.addFile('top.md');
       // A live explorer leaves a row's `parent` unset at times; the folder comes from the file instead.
-      const fileWithoutParentRow = castTo<ExplorerTreeItem>({ ...tree.addFile('orphan.md', folder), parent: undefined });
+      const fileWithoutParentRow = castTo<ExplorerTreeItem>({ ...tree.addFile('orphan.md', { parent: folder }), parent: undefined });
       const fileWithoutParentFolder = castTo<ExplorerTreeItem>({ ...file, file: castTo<TFile>({ name: 'file.md', parent: null, path: 'folder/file.md' }) });
 
       expect(getRuleFolder(view)).toBe(tree.root);
@@ -199,9 +199,9 @@ describe('select-by-rule', () => {
 
     it('finds the files the filter shows, inside collapsed folders too', () => {
       const view = new FakeExplorerView(tree);
-      const folder = tree.addFolder('folder', tree.root, { isCollapsed: true });
-      const inside = tree.addFile('inside.md', folder);
-      tree.addFile('out.md', tree.root, { isFilteredOut: true });
+      const folder = tree.addFolder('folder', { isCollapsed: true });
+      const inside = tree.addFile('inside.md', { parent: folder });
+      tree.addFile('out.md', { isFilteredOut: true });
       view.searchQuery = { matcher: {} };
 
       expect(hasActiveFilter(view.asView())).toBe(true);

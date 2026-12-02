@@ -49,11 +49,11 @@ describe('getVisibleItems', () => {
   it('walks expanded folders and skips collapsed contents, hidden rows and filtered-out rows', () => {
     const tree = new FakeExplorerTree();
     const expanded = tree.addFolder('expanded');
-    const inside = tree.addFile('expanded/inside.md', expanded);
-    const collapsed = tree.addFolder('collapsed', tree.root, { isCollapsed: true });
-    tree.addFile('collapsed/inside.md', collapsed);
-    tree.addFile('hidden.md', tree.root, { isHidden: true });
-    tree.addFile('filtered.md', tree.root, { isFilteredOut: true });
+    const inside = tree.addFile('expanded/inside.md', { parent: expanded });
+    const collapsed = tree.addFolder('collapsed', { isCollapsed: true });
+    tree.addFile('collapsed/inside.md', { parent: collapsed });
+    tree.addFile('hidden.md', { isHidden: true });
+    tree.addFile('filtered.md', { isFilteredOut: true });
     const last = tree.addFile('last.md');
 
     expect(getVisibleItems(tree.root)).toEqual([expanded, inside, collapsed, last]);
@@ -76,7 +76,7 @@ describe('getItemsInRange', () => {
   it('returns null when an end is not visible', () => {
     const tree = new FakeExplorerTree();
     const a = tree.addFile('a.md');
-    const hidden = tree.addFile('hidden.md', tree.root, { isHidden: true });
+    const hidden = tree.addFile('hidden.md', { isHidden: true });
 
     expect(getItemsInRange(getVisibleItems(tree.root), a, hidden)).toBeNull();
   });
