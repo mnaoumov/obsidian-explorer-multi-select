@@ -234,8 +234,17 @@ async function measureFloatingActionBar({ app, lib: { waitUntil } }: CommonArgum
   // The tree's padding follows the bar's measured height, which the observer sets after the bar is laid out.
   await waitFor('the bar height', () => view.containerEl.style.getPropertyValue('--explorer-multi-select-action-bar-height') !== '');
 
-  treeEl.scrollTop = treeEl.scrollHeight;
-  // The tree renders the rows that scrolled into view on its next frame.
+  // The tree renders the rows that scrolled into view on its next frame, and grows as they replace its estimates and
+  // As the padding settles. One scroll can therefore stop short, so it repeats until the end stays where it is.
+  let lastScrollHeight = NaN;
+  await waitFor('the end of the tree', () => {
+    const isAtEnd = treeEl.scrollTop + treeEl.clientHeight >= treeEl.scrollHeight - 1 && treeEl.scrollHeight === lastScrollHeight;
+    lastScrollHeight = treeEl.scrollHeight;
+    treeEl.scrollTo({ top: treeEl.scrollHeight });
+    return isAtEnd;
+  });
+  await sleep(RENDER_DELAY_IN_MILLISECONDS);
+  treeEl.scrollTo({ top: treeEl.scrollHeight });
   await sleep(RENDER_DELAY_IN_MILLISECONDS);
   const rows = [...treeEl.querySelectorAll('.tree-item-self')];
   const lastRowEl = rows.at(-1);
@@ -252,7 +261,7 @@ async function measureFloatingActionBar({ app, lib: { waitUntil } }: CommonArgum
   };
   // Left open, its rows would push the next test's row out of the rendered part of the tree.
   await (view.fileItems[FOLDER_PATH] as FolderTreeItem).setCollapsed(true);
-  treeEl.scrollTop = 0;
+  treeEl.scrollTo({ top: 0 });
   return layout;
 
   async function waitFor(step: string, isReady: () => boolean): Promise<void> {
