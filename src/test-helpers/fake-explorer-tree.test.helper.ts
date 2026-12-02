@@ -21,14 +21,18 @@ import type {
   ExplorerTreeItem
 } from '../selection-core/explorer-tree-items.ts';
 
-interface FakeExplorerTreeAddFileOptions {
-  readonly isFilteredOut?: boolean;
-  readonly isHidden?: boolean;
-  readonly isSelectable?: boolean;
+interface FakeExplorerTreeAddFileOptions extends FakeExplorerTreeItemOptions {
+  readonly parent?: FileTreeItemParent | undefined;
 }
 
 interface FakeExplorerTreeAddFolderOptions extends FakeExplorerTreeAddFileOptions {
   readonly isCollapsed?: boolean;
+}
+
+interface FakeExplorerTreeItemOptions {
+  readonly isFilteredOut?: boolean;
+  readonly isHidden?: boolean;
+  readonly isSelectable?: boolean;
 }
 
 interface FakeExplorerViewConstructorOptions {
@@ -123,14 +127,16 @@ export class FakeExplorerTree {
     this.root = castTo<FileTreeItemParent>({ vChildren: { children: [] } });
   }
 
-  public addFile(name: string, parent: FileTreeItemParent = this.root, options: FakeExplorerTreeAddFileOptions = {}): FileTreeItem {
+  public addFile(name: string, options: FakeExplorerTreeAddFileOptions = {}): FileTreeItem {
+    const parent = options.parent ?? this.root;
     const item = castTo<FileTreeItem>(createItemBase(name, parent, options));
     parent.vChildren.children.push(item);
     this.register(item);
     return item;
   }
 
-  public addFolder(name: string, parent: FileTreeItemParent = this.root, options: FakeExplorerTreeAddFolderOptions = {}): FolderTreeItem {
+  public addFolder(name: string, options: FakeExplorerTreeAddFolderOptions = {}): FolderTreeItem {
+    const parent = options.parent ?? this.root;
     const item = castTo<FolderTreeItem>({
       ...createItemBase(name, parent, options),
       collapsed: options.isCollapsed ?? false,
@@ -257,7 +263,7 @@ export function createKeyboardEvent(target: Node | null = null): KeyboardEvent {
   return keyboardEvent;
 }
 
-function createItemBase(name: string, parent: FileTreeItemParent, options: FakeExplorerTreeAddFileOptions): object {
+function createItemBase(name: string, parent: FileTreeItemParent, options: FakeExplorerTreeItemOptions): object {
   const el = createDiv();
   const selfEl = el.createDiv({ cls: 'tree-item-self' });
   selfEl.createDiv({ cls: 'tree-item-inner', text: name });

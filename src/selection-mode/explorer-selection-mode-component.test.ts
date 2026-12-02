@@ -344,7 +344,7 @@ describe('ExplorerSelectionModeComponent', () => {
     const mode = loadMode();
     const a = view.tree.addFile('a.md');
     const b = view.tree.addFile('b.md');
-    const hidden = view.tree.addFile('hidden.md', undefined, { isHidden: true });
+    const hidden = view.tree.addFile('hidden.md', { isHidden: true });
     mode.enter();
 
     click(actionButton('select-all'));

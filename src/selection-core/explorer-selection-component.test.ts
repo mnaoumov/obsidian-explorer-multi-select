@@ -329,7 +329,7 @@ describe('ExplorerSelectionComponent', () => {
     const view = addExplorerView();
     const a = view.tree.addFile('a.md');
     const b = view.tree.addFile('b.md');
-    const locked = view.tree.addFile('locked.md', view.tree.root, { isSelectable: false });
+    const locked = view.tree.addFile('locked.md', { isSelectable: false });
     const component = loadComponent();
     view.tree.selectItem(a);
 

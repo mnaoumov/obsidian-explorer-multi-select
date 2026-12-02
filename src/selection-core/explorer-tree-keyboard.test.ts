@@ -129,9 +129,9 @@ describe('ExplorerTreeKeyboard', () => {
   describe('selectAll', () => {
     it('selects the visible rows of the focused row\'s folder', () => {
       const folder = tree.addFolder('folder');
-      const a = tree.addFile('folder/a.md', folder);
-      tree.addFile('folder/b.md', folder);
-      tree.addFile('folder/hidden.md', folder, { isHidden: true });
+      const a = tree.addFile('folder/a.md', { parent: folder });
+      tree.addFile('folder/b.md', { parent: folder });
+      tree.addFile('folder/hidden.md', { isHidden: true, parent: folder });
       tree.addFile('outside.md');
       tree.focusedItem = a;
 
@@ -141,7 +141,7 @@ describe('ExplorerTreeKeyboard', () => {
 
     it('selects every visible row when the folder is already fully selected', () => {
       const folder = tree.addFolder('folder');
-      const a = tree.addFile('folder/a.md', folder);
+      const a = tree.addFile('folder/a.md', { parent: folder });
       tree.addFile('outside.md');
       tree.focusedItem = a;
 
@@ -153,8 +153,8 @@ describe('ExplorerTreeKeyboard', () => {
 
     it('escalates even when a row in the folder cannot be selected', () => {
       const folder = tree.addFolder('folder');
-      const a = tree.addFile('folder/a.md', folder);
-      tree.addFile('folder/unselectable.md', folder, { isSelectable: false });
+      const a = tree.addFile('folder/a.md', { parent: folder });
+      tree.addFile('folder/unselectable.md', { isSelectable: false, parent: folder });
       tree.focusedItem = a;
 
       keyboard.selectAll(createKeyboardEvent());
@@ -166,7 +166,7 @@ describe('ExplorerTreeKeyboard', () => {
 
     it('uses the top level when nothing is focused', () => {
       const folder = tree.addFolder('folder');
-      tree.addFile('folder/a.md', folder);
+      tree.addFile('folder/a.md', { parent: folder });
       tree.addFile('top.md');
 
       keyboard.selectAll(createKeyboardEvent());
@@ -185,7 +185,7 @@ describe('ExplorerTreeKeyboard', () => {
   it('extends a range into an expanded folder', () => {
     const before = tree.addFile('before.md');
     const folder = tree.addFolder('folder');
-    tree.addFile('folder/inside.md', folder);
+    tree.addFile('folder/inside.md', { parent: folder });
     tree.focusedItem = before;
 
     keyboard.extendRange(createKeyboardEvent(), 'forwards');
@@ -307,10 +307,10 @@ describe('ExplorerTreeKeyboard', () => {
     beforeEach(() => {
       a = tree.addFile('a.md');
       b = tree.addFile('b.md');
-      const folder = tree.addFolder('folder', tree.root, { isCollapsed: true });
-      tree.addFile('folder/inside.md', folder);
+      const folder = tree.addFolder('folder', { isCollapsed: true });
+      tree.addFile('folder/inside.md', { parent: folder });
       c = tree.addFile('c.md');
-      tree.addFile('hidden.md', tree.root, { isHidden: true });
+      tree.addFile('hidden.md', { isHidden: true });
       d = tree.addFile('d.md');
     });
 

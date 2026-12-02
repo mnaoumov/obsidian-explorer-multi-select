@@ -88,9 +88,9 @@ describe('SelectByExtensionCommandHandler', () => {
   it('selects the files with the extension in the focused folder and says how many', async () => {
     const tree = view?.tree ?? new FakeExplorerView().tree;
     const folder = tree.addFolder('folder');
-    const inside = tree.addFile('inside.md', folder);
-    const deeper = tree.addFolder('deeper', folder);
-    tree.addFile('deep.md', deeper);
+    const inside = tree.addFile('inside.md', { parent: folder });
+    const deeper = tree.addFolder('deeper', { parent: folder });
+    tree.addFile('deep.md', { parent: deeper });
     tree.addFile('outside.md');
     tree.focusedItem = inside;
     promptAnswers.push((params) => {
@@ -109,7 +109,7 @@ describe('SelectByExtensionCommandHandler', () => {
   it('looks inside subfolders when asked, and remembers the choice', async () => {
     const tree = view?.tree ?? new FakeExplorerView().tree;
     const folder = tree.addFolder('folder');
-    const deep = tree.addFile('deep.md', folder);
+    const deep = tree.addFile('deep.md', { parent: folder });
     const top = tree.addFile('top.md');
     const handler = createHandler();
     promptAnswers.push((params) => {

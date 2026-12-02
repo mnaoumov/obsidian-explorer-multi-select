@@ -37,7 +37,7 @@ describe('SelectFilterMatchesCommandHandler', () => {
     expect(command.checkCallback?.(true)).toBe(false);
 
     const match = view.tree.addFile('match.md');
-    view.tree.addFile('other.md', view.tree.root, { isFilteredOut: true });
+    view.tree.addFile('other.md', { isFilteredOut: true });
     view.searchQuery = { matcher: {} };
     expect(command.checkCallback?.(true)).toBe(true);
     command.checkCallback?.(false);

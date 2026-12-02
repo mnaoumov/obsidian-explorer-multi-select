@@ -288,7 +288,7 @@ describe('keyboard selection in the File explorer', () => {
           app.setting.close();
 
           function findAddButton(): HTMLElement | null {
-            const settingEl = [...containerEl?.querySelectorAll('.setting-item') ?? []]
+            const settingEl = [...(containerEl?.querySelectorAll('.setting-item') ?? [])]
               .find((el) => el.textContent.includes('Toggle selection mode'));
             return settingEl?.querySelector<HTMLElement>('.setting-add-hotkey-button') ?? null;
           }
