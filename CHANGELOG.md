@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## 1.3.0
+
+This release has 3 new features and 10 documentation changes. 8 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **selection-mode:** float the action bar as a pill at the bottom of a phone's sidebar (<https://github.com/mnaoumov/obsidian-advanced-note-composer/issues/316>)
+- extend the selection to the first or last row with Shift+Home and Shift+End
+- open a multi-file selection in new tabs or a new window
+
+### Documentation
+
+- re-capture the phone screenshots and steady the integration tests
+- **readme:** add the missing comma to the Debugging section
+- write command names as one code span
+- **demo-vault:** show command names as code in the demo notices
+- say the Open demo vault command is desktop-only
+- **readme:** refresh the See also table and add Drawer Explorer
+- **readme:** badge line with Obsidian downloads, minimum Obsidian version and CI
+- **changelog:** regroup the published release notes for readers
+- make issue attachments optional and strongly encouraged
+- link to the Obsidian resources page
+
 ## 1.2.0
 
 This release has 1 new feature and 4 documentation changes. 8 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
