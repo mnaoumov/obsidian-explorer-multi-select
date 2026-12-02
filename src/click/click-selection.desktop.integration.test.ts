@@ -96,7 +96,16 @@ describe('click selection in the File explorer', () => {
             }
             // The tree renders only the rows in view.
             view.tree.setFocusedItem(item, true);
-            await waitFor(`${path} in view`, () => item.selfEl.isConnected && item.selfEl.getBoundingClientRect().height > 0);
+            // The folder slides open after the scroll, which can push the row below the visible part of the tree, so it
+            // Is scrolled back until it stays in view.
+            let lastTop = NaN;
+            await waitFor(`${path} in view`, () => {
+              item.selfEl.scrollIntoView({ block: 'center' });
+              const rect = item.selfEl.getBoundingClientRect();
+              const isStill = rect.height > 0 && rect.top === lastTop;
+              lastTop = rect.top;
+              return item.selfEl.isConnected && isStill && rect.bottom <= view.tree.containerEl.getBoundingClientRect().bottom;
+            });
             await clickElement({ element: item.selfEl, modifiers });
             await waitFor(`the click on ${path}`, isDone);
           }
