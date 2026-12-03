@@ -76,8 +76,13 @@
   z-index: 2;
   border: var(--border-width) solid var(--background-modifier-border);
   border-radius: var(--radius-xl);
-  background-color: var(--background-primary);
-  box-shadow: var(--shadow-s);
+  background-color: var(--interactive-normal);
+}
+
+/* Flat and opaque, like core's drawer tab select under it. Without a layer of its own the emulator's WebView draws
+   the bar squashed, and core's own buttons with it. */
+.is-phone:not(.is-floating-nav) .workspace-drawer .explorer-multi-select-action-bar {
+  will-change: transform;
 }
 
 .is-phone.is-floating-nav .workspace-drawer .explorer-multi-select-action-bar {
