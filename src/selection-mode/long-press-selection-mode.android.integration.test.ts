@@ -31,6 +31,10 @@ interface FloatingActionBarLayout {
   readonly position: string;
 }
 
+interface FloatingNavigationInput {
+  readonly isFloatingNavigation: boolean;
+}
+
 interface LongPressInput {
   // What the long-press must lead to: core's menu, or the selection mode with the row selected.
   readonly expected: 'menu' | 'selection-mode';
@@ -50,6 +54,7 @@ interface SettingResult {
 describe('long-press selection mode in the File explorer', () => {
   afterEach(async () => {
     await evalInObsidian({ callback: resetExplorerState, vaultPath: getTemporaryVault().path });
+    await evalInObsidian({ callback: setFloatingNavigation, input: { isFloatingNavigation: true } satisfies FloatingNavigationInput, vaultPath: getTemporaryVault().path });
   });
 
   it('enters selection mode with the row selected, then leaves the next long-press to core\'s menu', async () => {
@@ -71,7 +76,8 @@ describe('long-press selection mode in the File explorer', () => {
     expect(afterSecondLongPress.isActive).toBe(true);
   });
 
-  it('floats the action bar at the bottom of the drawer in place of the explorer\'s buttons, clear of the last row', async () => {
+  it.each([true, false])('floats the action bar at the bottom of the drawer in place of the explorer\'s buttons, clear of the last row, with floating navigation %s', async (isFloatingNavigation) => {
+    await evalInObsidian({ callback: setFloatingNavigation, input: { isFloatingNavigation } satisfies FloatingNavigationInput, vaultPath: getTemporaryVault().path });
     await evalInObsidian({ callback: resetDrawer, vaultPath: getTemporaryVault().path });
     const layout = await evalInObsidian({ callback: measureFloatingActionBar, vaultPath: getTemporaryVault().path });
 
@@ -271,6 +277,13 @@ async function measureFloatingActionBar({ app, lib: { waitUntil } }: CommonArgum
       throw new Error(`Timed out waiting for ${step}.`, { cause: error });
     }
   }
+}
+
+// Sets Obsidian's own `Floating navigation` option, whose body class the action bar's CSS depends on.
+async function setFloatingNavigation({ app, isFloatingNavigation, lib: { waitUntil } }: CommonArguments & FloatingNavigationInput): Promise<void> {
+  const WAIT_TIMEOUT_IN_MILLISECONDS = 3000;
+  app.vault.setConfig('floatingNavigation', isFloatingNavigation);
+  await waitUntil({ predicate: () => document.body.hasClass('is-floating-nav') === isFloatingNavigation, timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS });
 }
 
 // Sets the toggle rather than flipping it, so a retry after a failure cannot invert it. A tap on the phone can be
