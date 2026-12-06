@@ -153,6 +153,8 @@ export class ExplorerTreeClickComponent extends ComponentEx {
 }
 
 function isPrimaryClick(mouseEvent: MouseEvent): boolean {
-  // `instanceOf` rather than `instanceof`, which is false for an event of a popout window.
+  // `instanceOf` rather than `instanceof`, which is false for an event of a popout window before Obsidian 1.16.0.
+  // `obsidianmd/prefer-instanceof` requires it while `minAppVersion` is below 1.16.0.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Deprecated only from 1.16.0, above `minAppVersion`.
   return mouseEvent.instanceOf(MouseEvent) && mouseEvent.button === 0;
 }
