@@ -153,6 +153,6 @@ export class ExplorerTreeClickComponent extends ComponentEx {
 }
 
 function isPrimaryClick(mouseEvent: MouseEvent): boolean {
-  // `instanceOf` rather than `instanceof`, which is false for an event of a popout window.
-  return mouseEvent.instanceOf(MouseEvent) && mouseEvent.button === 0;
+  // Core also passes a key event for Enter, which has no `button`, so this is false for it in every window.
+  return mouseEvent.button === 0;
 }
