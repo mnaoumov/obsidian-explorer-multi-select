@@ -85,4 +85,4 @@ This is the starting point the owner approved. Refine it as the build goes.
 
 - Layout: `src/` holds one subfolder per feature (`selection-core`, `click`, `selection-mode`, `select-by-rule`, `batch-delete`, `open-selection`), each with its tests beside its code. The files the generator owns (`main`, `plugin`, `plugin-settings*`, the demo-vault suites) and the screenshot suites stay at `src/` root, so a generator re-run still finds them.
 
-- Gates: `npm run gate` runs format, spellcheck, markdown lint with link checks, build, lint, `find-overexposed` and unit-test coverage.
+- Gates: `npm run gate` runs the dependency check (`check:dependencies`: `npm` audit and a warning-free install), format, spellcheck, markdown lint with link checks, build, lint, `find-overexposed` and unit-test coverage.
