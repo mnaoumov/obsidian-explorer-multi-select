@@ -2,54 +2,102 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-explorer-multi-select)](https://github.com/mnaoumov/obsidian-explorer-multi-select/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27explorer-multi-select%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/explorer-multi-select) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-explorer-multi-select?label=Obsidian)](https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/main/manifest.json) [![CI](https://img.shields.io/github/actions/workflow/status/mnaoumov/obsidian-explorer-multi-select/ci.yml?branch=main&label=CI)](https://github.com/mnaoumov/obsidian-explorer-multi-select/actions/workflows/ci.yml) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-explorer-multi-select)
 
-Selecting several files and folders in [Obsidian](https://obsidian.md/)'s File explorer is hard. On desktop you get Alt-click and Shift-click, a Shift+Up/Down range that only ever grows, no Select all, and one dialog per item when you delete. On a phone or a tablet you get no multi-select at all.
+Select many files and folders in Obsidian's own File explorer: checkboxes for touch, the missing keyboard keys, select by rule and one confirmation for a batch delete.
 
-`Explorer Multi-Select` fixes that inside the File explorer you already use, rather than replacing it with a view of its own. It adds a selection mode with checkboxes and an action bar for touch, the missing keyboard keys, commands that select by extension, glob pattern, property value or the explorer's filter, a count in the status bar, and one confirmation for a batch delete. Moving, bookmarking and link updating stay core's own, so they behave exactly as they always have.
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/films/select-many.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-explorer-multi-select/HEAD/images/films/select-many.png"><img src="images/films/select-many.gif" alt="Turn on selection mode from the File explorer's header, tick two files and a folder, the bar counts 2 files, 1 folder, Select all takes the rest, and Done puts the explorer back" width="600"></picture></a>
+
+<!-- markdownlint-enable MD033 -->
+
+- A selection mode with a checkbox on every row and an action bar, so a phone or a tablet can select at all.
+- The missing keys: `Ctrl+A` / `Cmd+A`, `Space` to toggle a row, and a `Shift+Up` / `Shift+Down` range that shrinks when you turn back.
+- Select by extension, glob pattern, property value or the explorer's filter, and invert the selection.
+- One confirmation deletes the whole selection, through Obsidian's own delete, so the **Deleted files** setting holds.
+- Works inside the core File explorer, not a view of its own: moving, bookmarking and link updating stay core's.
+
+## Quick start
+
+1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/explorer-multi-select) and enable it.
+2. Click the **Selection mode** button in the File explorer's header, or long-press a row on mobile.
+3. Tap rows to tick them, then use **Move**, **Bookmark** or **Delete** in the bar under the tree, and **Done** to finish.
+
+The documentation is an interactive demo vault, with buttons that select rows, run the commands and flip the settings for you. You can open it by:
+
+1. [Browsing it online](https://mnaoumov.dev/obsidian-explorer-multi-select/), with nothing installed.
+2. Running the `Explorer Multi-Select: Open demo vault` command, on desktop.
+3. Downloading `explorer-multi-select-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-explorer-multi-select/releases).
+
+## Feature tour
+
+### Selection mode
+
+Core's File explorer selects with Alt-click and Shift-click on desktop, and not at all on a phone. Selection mode puts a checkbox on every row and an action bar under the tree, with Move, Bookmark, Delete, More, Select all, Invert, Clear and Done, and a tap then toggles a row instead of opening it. Turn it on from the explorer's header, the `Explorer Multi-Select: Toggle selection mode` command, or a long-press on mobile, where the bar floats at the bottom of the sidebar in place of the File explorer's own buttons.
 
 <!-- markdownlint-disable MD033 -->
 
 <a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-1.png"><img src="images/screenshots/screenshot-desktop-1.png" alt="Selection mode: tick rows, then act on them all" width="600"></a>
 
-<details>
-<summary>More screenshots</summary>
+<!-- markdownlint-enable MD033 -->
 
-<div>
+More: [Selection mode](https://mnaoumov.dev/obsidian-explorer-multi-select/guides/selection-mode/)
+
+### Keyboard and the selection count
+
+`Ctrl+A` / `Cmd+A` selects the focused folder's rows, `Space` toggles the focused row and `Shift+Space` clears the selection. A `Shift+Up` / `Shift+Down` range shrinks when you reverse direction, where core's only grows, and `Shift+Home` / `Shift+End` extend it to the first or last row. The status bar counts what is selected, such as `12 files, 3 folders`, so you know what an action will touch before you run it.
+
+<!-- markdownlint-disable MD033 -->
+
 <a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="The status bar counts the files and folders you selected" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="Select by rule, in the folder the prompt names" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="One confirmation deletes the whole selection" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="Every option is a toggle in the settings tab" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-mobile-1.png"><img src="images/screenshots/screenshot-mobile-1.png" alt="Selection mode: tap rows to tick them" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-mobile-2.png"><img src="images/screenshots/screenshot-mobile-2.png" alt="More opens core's own menu for them all" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-mobile-3.png"><img src="images/screenshots/screenshot-mobile-3.png" alt="Select by rule, in the folder the prompt names" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-mobile-4.png"><img src="images/screenshots/screenshot-mobile-4.png" alt="One confirmation deletes the whole selection" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-mobile-5.png"><img src="images/screenshots/screenshot-mobile-5.png" alt="Every option is a toggle in the settings tab" width="270"></a>
-</div>
-
-</details>
 
 <!-- markdownlint-enable MD033 -->
 
-## Demo vault
+More: [Keyboard](https://mnaoumov.dev/obsidian-explorer-multi-select/guides/keyboard/), [Selection count](https://mnaoumov.dev/obsidian-explorer-multi-select/guides/selection-count/)
 
-**The documentation is an interactive demo vault.** Every feature has a note that explains what it does and why you would want it, with buttons that select rows, run the commands and flip the settings, so you can watch it happen.
+### Select by rule
 
-**[Start reading here](<./demo-vault/00 Start.md>)** — it is plain markdown, so it works on `GitHub` with nothing installed.
+Commands select by extension, by glob pattern, by property value, or every file the explorer's filter shows, in the focused folder or everything under it. Each rule adds to the selection, so rules combine, and `Explorer Multi-Select: Invert selection` flips it.
 
-A copy of the vault ships with every release. You can access it via any of the following:
+<!-- markdownlint-disable MD033 -->
 
-1. Running the `Explorer Multi-Select: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
-2. Downloading `explorer-multi-select-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-explorer-multi-select/releases). It unzips into a single `explorer-multi-select-demo-vault-<version>` folder.
-3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
+<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="Select by rule, in the folder the prompt names" width="600"></a>
 
-## What it does
+<!-- markdownlint-enable MD033 -->
 
-- **Selection mode** puts a checkbox on every row and an action bar under the tree, with Move, Bookmark, Delete, More actions, Select all, Invert selection, Clear selection and Done. A tap toggles a row instead of opening it. On mobile, a long-press turns it on. On a phone the bar floats at the bottom of the sidebar, in place of the File explorer's own buttons, which come back with Done. [01 Selection mode](<./demo-vault/01 Selection mode.md>)
-- **Keyboard selection**: `Ctrl+A` / `Cmd+A` selects the focused folder's rows, `Space` toggles the focused row, `Shift+Space` clears the selection, a `Shift+Up` / `Shift+Down` range shrinks when you reverse direction, and `Shift+Home` / `Shift+End` extend it to the first or last row. [02 Keyboard](<./demo-vault/02 Keyboard.md>)
-- **A selection count** in the status bar, such as `12 files, 3 folders`. [03 Selection count](<./demo-vault/03 Selection count.md>)
-- **Select by rule**: commands that select by extension, by glob pattern, by property value, or every file the explorer's filter shows, in the focused folder or everything under it, and a command that inverts the selection. [04 Select by rule](<./demo-vault/04 Select by rule.md>)
-- **One confirmation for a batch delete**, from the Delete key, the action bar or core's context menu. Each item still goes through Obsidian's own delete, so the **Deleted files** setting holds. [05 Batch delete](<./demo-vault/05 Batch delete.md>)
-- **Open the selection**: core's menu for several items gains **Open in new tabs** and, on desktop, **Open in new window**, which open the selected files in order and skip the folders. [07 Open the selection](<./demo-vault/07 Open the selection.md>)
-- **Two opt-in click settings**: Ctrl/Cmd-click toggles a row, and a plain click keeps the selection while it opens a file. [06 Click settings](<./demo-vault/06 Click settings.md>)
+More: [Select by rule](https://mnaoumov.dev/obsidian-explorer-multi-select/guides/select-by-rule/)
+
+### Batch delete
+
+Core asks once per item when you delete a selection. With two or more rows selected, the Delete key, the action bar and core's context menu ask once, listing what goes and warning about links from notes that stay. Each item still goes through Obsidian's own delete, so the **Deleted files** setting holds.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="One confirmation deletes the whole selection" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Batch delete](https://mnaoumov.dev/obsidian-explorer-multi-select/guides/batch-delete/)
+
+### Opening and clicking
+
+Core's menu for several items has no way to open them. It gains **Open in new tabs** and, on desktop, **Open in new window**, which open the selected files in order and skip the folders. Two opt-in settings change clicks: Ctrl/Cmd-click toggles a row instead of opening a new tab, and a plain click keeps the selection while it opens a file.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="Every option is a toggle in the settings tab" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Open the selection](https://mnaoumov.dev/obsidian-explorer-multi-select/guides/open-the-selection/), [Click settings](https://mnaoumov.dev/obsidian-explorer-multi-select/guides/click-settings/)
+
+## Documentation
+
+- [Documentation](https://mnaoumov.dev/obsidian-explorer-multi-select/): the demo vault as a website, one guide per feature.
+- [Settings](https://mnaoumov.dev/obsidian-explorer-multi-select/guides/settings/): every setting and its default.
+- [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `explorer-multi-select`) are hidden by default.
+- [Changelog](https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/CHANGELOG.md)
+- [Contributing](https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/CONTRIBUTING.md)
+- [Beta versions](https://github.com/mnaoumov/obsidian-explorer-multi-select/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-explorer-multi-select).
 
 ## See also
 
@@ -65,32 +113,6 @@ A copy of the vault ships with every release. You can access it via any of the f
 | [`Yazi Explorer`](https://community.obsidian.md/plugins/yazi-explorer) | On-demand keyboard explorer; Miller columns; preview and search; multi-select, select all and invert | Same selection goal in its own view; works in the core File explorer; adds a touch selection mode and select by rule |
 
 Last searched for similar plugins on 2026-11-22.
-
-## Installation
-
-The plugin is available in [the official Community Plugins repository](https://community.obsidian.md/plugins/explorer-multi-select).
-
-### Beta versions
-
-To install the latest beta release of this plugin (regardless if it is available in [the official Community Plugins repository](https://community.obsidian.md) or not), follow these steps:
-
-1. Ensure you have the [BRAT plugin](https://community.obsidian.md/plugins/obsidian42-brat) installed and enabled.
-2. Click [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-explorer-multi-select).
-3. An Obsidian pop-up window should appear. In the window, click the `Add plugin` button once and wait a few seconds for the plugin to install.
-
-## Debugging
-
-By default, debug messages for this plugin (id: `explorer-multi-select`) are hidden.
-
-If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
-
-## Changelog
-
-All notable changes to this project will be documented in the [CHANGELOG](./CHANGELOG.md).
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set up.
 
 ## Support
 
