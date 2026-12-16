@@ -1,9 +1,32 @@
 name: Release
 
+# Two ways to release. A local `npm run release <bump>` pushes the tag, and the tag push runs this workflow in tag mode.
+# Or cut the release on CI, with the tests first: start it from the Actions tab or with
+# `gh workflow run release.yml -f bump=patch`. The reusable workflow then runs the gate on the head of the default
+# branch, prepares the release commit and tag, pushes the tag, builds, attests and publishes the release, and only then
+# fast-forwards the default branch. On a tag push `bump` is empty, so the reusable workflow takes the tag path: it
+# checks the tag is the manifest version, builds, archives `demo-vault/`, publishes the release and attests its assets.
+# No `integration-command`: `scripts/vitest-config.ts` sets up no Linux Obsidian download, so the desktop suite cannot
+# run on a Linux runner yet.
+
 on:
   push:
     tags:
       - '*'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: major, minor, patch, a pre-release type or an exact version
+        required: true
+        type: string
+      dry-run:
+        description: Run the gate and the release script's dry run, and push nothing
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -12,8 +35,8 @@ permissions:
 
 jobs:
   release:
-    # Checks the tag is the manifest version, builds, archives `demo-vault/`, publishes the release and attests its
-    # Assets.
     uses: mnaoumov/obsidian-dev-toolkit/.github/workflows/obsidian-plugin-release.yml@16.0.0
     with:
       package-manager: npm
+      bump: ${{ inputs.bump }}
+      dry-run: ${{ inputs.dry-run }}
