@@ -69,10 +69,11 @@ const IMAGES_DIRECTORY = join(process.cwd(), 'images', 'screenshots');
 
 beforeAll(async () => {
   await evalInObsidian({
-    callback({ app }): void {
+    async callback({ app, lib }): Promise<void> {
       app.changeTheme('obsidian');
-      // Each note opens with its own `# H1`, so the inline title would print every name twice.
-      app.vault.setConfig('showInlineTitle', false);
+      // Each note opens with its own `# H1`, so the inline title would print every name twice. The vault is a
+      // Throwaway copy of the demo vault, so the override is left installed for the whole suite.
+      await lib.useVaultConfig({ values: { showInlineTitle: false } });
     },
     vaultPath: vaultPath()
   });

@@ -183,13 +183,14 @@ async function resetScene(): Promise<void> {
       return !!previewEl?.querySelector('h1') && !previewEl.querySelector('code.language-code-button')
         && !activeDocument.querySelector('.explorer-multi-select-selection-mode');
     },
-    async start({ app, expandedFolders, explorerWidthInPixels, notePath }): Promise<void> {
+    async start({ app, expandedFolders, explorerWidthInPixels, lib, notePath }): Promise<void> {
       // The vault switcher would show the harness's generated `temp-vault-XXXXXX` name, and a hovered control's tooltip is no part of the story.
       if (!activeDocument.querySelector(':scope #select-many-film-style')) {
         const style = activeDocument.head.createEl('style', { attr: { id: 'select-many-film-style' } });
         style.textContent = '.workspace-drawer-vault-switcher, .workspace-sidedock-vault-profile { visibility: hidden; } .tooltip { display: none; }';
       }
-      app.vault.setConfig('showInlineTitle', false);
+      // The film runs on a throwaway copy of the demo vault, so the override is left installed for its whole length.
+      await lib.useVaultConfig({ values: { showInlineTitle: false } });
       app.updateInlineTitleDisplay();
 
       const { leftSplit, rightSplit } = app.workspace;
