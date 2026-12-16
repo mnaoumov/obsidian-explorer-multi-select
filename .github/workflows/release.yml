@@ -35,7 +35,7 @@ permissions:
 
 jobs:
   release:
-    uses: mnaoumov/obsidian-dev-toolkit/.github/workflows/obsidian-plugin-release.yml@16.0.0
+    uses: mnaoumov/obsidian-dev-toolkit/.github/workflows/obsidian-plugin-release.yml@16.1.0
     with:
       package-manager: npm
       bump: ${{ inputs.bump }}
