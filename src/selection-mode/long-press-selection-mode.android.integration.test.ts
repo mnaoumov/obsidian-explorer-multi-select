@@ -280,9 +280,10 @@ async function measureFloatingActionBar({ app, lib: { waitUntil } }: CommonArgum
 }
 
 // Sets Obsidian's own `Floating navigation` option, whose body class the action bar's CSS depends on.
-async function setFloatingNavigation({ app, isFloatingNavigation, lib: { waitUntil } }: CommonArguments & FloatingNavigationInput): Promise<void> {
+async function setFloatingNavigation({ isFloatingNavigation, lib: { useVaultConfig, waitUntil } }: CommonArguments & FloatingNavigationInput): Promise<void> {
   const WAIT_TIMEOUT_IN_MILLISECONDS = 3000;
-  app.vault.setConfig('floatingNavigation', isFloatingNavigation);
+  // Installing an override restores the one installed before it, so each call replaces the last.
+  await useVaultConfig({ values: { floatingNavigation: isFloatingNavigation } });
   await waitUntil({ predicate: () => document.body.hasClass('is-floating-nav') === isFloatingNavigation, timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS });
 }
 

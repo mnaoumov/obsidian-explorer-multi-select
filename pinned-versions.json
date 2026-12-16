@@ -16,12 +16,26 @@
     "a patched release exists (check with `npm view braces version`)."
   ],
   "pins": {
+    "@mnaoumov/obsidian-lib": {
+      "section": "overrides",
+      "why": "Points the peer @mnaoumov/obsidian-dev-toolkit declares at the root obsidian-lib 14, which carries the batched LocalDataStore.entries() read (no multi-second IndexedDB success handler at start-up). obsidian-dev-toolkit 16.0.0 peer-requires obsidian-lib up to ^13.0.0, so npm refuses the tree without it. The toolkit bundles its own copy of obsidian-lib into the integration test plugin and uses no API that 14.0.0 removed (the broken-link-candidates and misplaced-attachment modules).",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/obsidian-dev-toolkit/package.json','utf8')).peerDependencies['@mnaoumov/obsidian-lib'])\"",
+      "expect": "^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0",
+      "manualCheck": "Remove the override when obsidian-dev-toolkit peer-accepts ^14.0.0."
+    },
     "@puppeteer/browsers": {
       "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@wdio/utils/package.json','utf8')).dependencies['@puppeteer/browsers'])\"",
       "expect": "^2.2.0",
       "manualCheck": "The check reads @wdio/utils's own declared range, not a version, because that range is what makes the override necessary. When it moves to ^3 or later, @wdio/utils no longer pulls extract-zip in and both this override and this entry can go.",
       "section": "overrides",
       "why": "Clears GHSA-jmr9-qjv8-65gv (extract-zip unvalidated symlink path traversal). extract-zip is vulnerable at every published version, so there is nothing to override it to, and the direct dependency cannot be bumped either: even the newest webdriverio reaches extract-zip through @wdio/utils -> @puppeteer/browsers ^2.x. @puppeteer/browsers@3 replaced extract-zip with modern-tar, so forcing 3.x on @wdio/utils, the only consumer left on 2.x, removes the subtree. @wdio/utils imports only install, canDownload, resolveBuildId, detectBrowserPlatform, Browser, ChromeReleaseChannel, computeExecutablePath and the InstallOptions type, all still exported by 3.x, and both packages are ESM-only. Never take the `npm audit fix --force` remedy: it downgrades obsidian-integration-testing to 1.1.2."
+    },
+    "css-what": {
+      "section": "overrides",
+      "why": "Clears GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff (css-what <8.1.0, patched in 8.1.0). Reached only through dev tooling: obsidian-integration-testing -> webdriverio -> cheerio -> cheerio-select (and its css-select 5.2.2), which declare css-what ^6.1.0, and the docs site: astro -> svgo -> css-select. No direct bump gets there. 8.x is ESM-only, which the CommonJS css-select 5 loads through require(esm) on current Node. NEVER take the npm audit fix --force remedy: it downgrades obsidian-integration-testing to 1.1.2.",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/cheerio-select/package.json','utf8')).dependencies['css-what'])\"",
+      "expect": "^6.1.0",
+      "manualCheck": "Remove the override when cheerio-select and css-select both declare css-what ^8.1.0 or later. Re-run npm audit and the integration suites."
     },
     "deepmerge-ts": {
       "check": "node -e \"const fs=require('node:fs');const path=['node_modules/obsidian-integration-testing/node_modules/@wdio/utils/package.json','node_modules/@wdio/utils/package.json'].find((candidate)=>fs.existsSync(candidate));process.stdout.write(JSON.parse(fs.readFileSync(path,'utf8')).dependencies['deepmerge-ts'])\"",
@@ -43,6 +57,13 @@
       "manualCheck": "The check reads the range micromark-extension-math declares, which is what makes the override necessary. When it admits 0.18.2 or later, delete the override and this entry together, then confirm with `npm audit` and `npm run lint:md`.",
       "section": "overrides",
       "why": "Clears GHSA-238p-pmpm-9mq7 (KaTeX prototype pollution bypassing trust restrictions, >=0.11.0 <0.18.2). Reached only through the toolkit packages and markdownlint-cli2 -> markdownlint -> micromark-extension-math@3.1.0, its newest release, which declares katex ^0.16.0, so no direct bump reaches the fix. The 0.x minor jump is safe because nothing here runs KaTeX: markdownlint imports only `math`, the micromark syntax extension, and katex is required solely by the `mathHtml` half, which markdownlint never loads. Never take the `npm audit fix --force` remedy: it downgrades markdownlint."
+    },
+    "satori": {
+      "section": "devDependencies",
+      "why": "@mnaoumov/typescript-dev-toolkit 15.1.0 declares peerOptional satori ^0.33.5 || ^0.63.2 || ^0.64.2 || ^0.65.0, and for a 0.x version each caret admits its own minor only, so the caret sweep's float to satori 0.66.0 makes the tree UNRESOLVABLE (ERESOLVE, 2026-12-16). The toolkit's docs-site build renders the OG images with it, so it has to be a version that peer range admits.",
+      "check": "node -e \"process.stdout.write(JSON.parse(require('fs').readFileSync('node_modules/@mnaoumov/typescript-dev-toolkit/package.json','utf8')).peerDependencies.satori)\"",
+      "expect": "^0.33.5 || ^0.63.2 || ^0.64.2 || ^0.65.0",
+      "manualCheck": "Float back to a caret range once @mnaoumov/typescript-dev-toolkit admits 0.66.x, then run npm run docs:build."
     },
     "typescript": {
       "check": "node -e \"process.stdout.write(require('typescript-eslint/package.json').peerDependencies.typescript)\"",
