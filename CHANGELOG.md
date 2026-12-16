@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 1.3.1
+
+This release has 1 fix and 5 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### Fixed
+
+- match the phone action bar to core when floating navigation is off
+
+### Documentation
+
+- rewrite the README to the four-audience skeleton
+- record the select-many hero film for the README
+- build the documentation site from the demo vault
+- name the dependency check among the gate steps
+- **agents:** record the integration-test scroll and timing traps
+
 ## 1.3.0
 
 This release has 3 new features and 10 documentation changes. 8 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
