@@ -30,6 +30,7 @@ export class Plugin extends PluginBase {
 
     this.addChild(
       new PluginSettingsTabComponent({
+        gitHubRepo: 'mnaoumov/obsidian-explorer-multi-select',
         plugin: this,
         pluginSettingsTab: new PluginSettingsTab({
           plugin: this,
