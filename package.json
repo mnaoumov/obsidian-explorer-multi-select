@@ -92,7 +92,7 @@
     "obsidian-integration-testing": "^19.0.0",
     "obsidian-test-mocks": "^8.2.0",
     "picomatch": "^4.0.7",
-    "satori": "0.65.0",
+    "satori": "^0.66.1",
     "satteri": "^0.11.7",
     "sharp": "^0.35.6",
     "tslib": "^2.9.1",
