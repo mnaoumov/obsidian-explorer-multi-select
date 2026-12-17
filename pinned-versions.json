@@ -58,13 +58,6 @@
       "section": "overrides",
       "why": "Clears GHSA-238p-pmpm-9mq7 (KaTeX prototype pollution bypassing trust restrictions, >=0.11.0 <0.18.2). Reached only through the toolkit packages and markdownlint-cli2 -> markdownlint -> micromark-extension-math@3.1.0, its newest release, which declares katex ^0.16.0, so no direct bump reaches the fix. The 0.x minor jump is safe because nothing here runs KaTeX: markdownlint imports only `math`, the micromark syntax extension, and katex is required solely by the `mathHtml` half, which markdownlint never loads. Never take the `npm audit fix --force` remedy: it downgrades markdownlint."
     },
-    "satori": {
-      "section": "devDependencies",
-      "why": "@mnaoumov/typescript-dev-toolkit 15.1.0 declares peerOptional satori ^0.33.5 || ^0.63.2 || ^0.64.2 || ^0.65.0, and for a 0.x version each caret admits its own minor only, so the caret sweep's float to satori 0.66.0 makes the tree UNRESOLVABLE (ERESOLVE, 2026-12-16). The toolkit's docs-site build renders the OG images with it, so it has to be a version that peer range admits.",
-      "check": "node -e \"process.stdout.write(JSON.parse(require('fs').readFileSync('node_modules/@mnaoumov/typescript-dev-toolkit/package.json','utf8')).peerDependencies.satori)\"",
-      "expect": "^0.33.5 || ^0.63.2 || ^0.64.2 || ^0.65.0",
-      "manualCheck": "Float back to a caret range once @mnaoumov/typescript-dev-toolkit admits 0.66.x, then run npm run docs:build."
-    },
     "typescript": {
       "check": "node -e \"process.stdout.write(require('typescript-eslint/package.json').peerDependencies.typescript)\"",
       "expect": ">=4.8.4 <6.1.0",
