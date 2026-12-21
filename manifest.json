@@ -1,7 +1,7 @@
 {
   "author": "mnaoumov",
   "authorUrl": "https://github.com/mnaoumov/",
-  "description": "Select many files and folders in the File explorer with ease: a touch selection mode, keyboard selection, select by rule and batch actions.",
+  "description": "Select many files and folders in the built-in File explorer: checkboxes for touch, the missing keyboard keys, select by rule and one confirmation for a batch delete.",
   "fundingUrl": "https://www.buymeacoffee.com/mnaoumov",
   "id": "explorer-multi-select",
   "isDesktopOnly": false,
