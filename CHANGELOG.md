@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 1.4.0
+
+This release has 1 new feature, 1 fix and 2 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **settings:** link the update notice straight to the repository changelog
+
+### Fixed
+
+- **manifest:** give manifest.json and the README one description
+
+### Documentation
+
+- **agents:** record the CI release dispatch
+- **agents:** record the release script rename and the vault config override
+
 ## 1.3.1
 
 This release has 1 fix and 5 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
