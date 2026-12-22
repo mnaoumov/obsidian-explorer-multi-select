@@ -16,13 +16,6 @@
     "a patched release exists (check with `npm view braces version`)."
   ],
   "pins": {
-    "@mnaoumov/obsidian-lib": {
-      "section": "overrides",
-      "why": "Points the peer @mnaoumov/obsidian-dev-toolkit declares at the root obsidian-lib 14, which carries the batched LocalDataStore.entries() read (no multi-second IndexedDB success handler at start-up). obsidian-dev-toolkit 16.0.0 peer-requires obsidian-lib up to ^13.0.0, so npm refuses the tree without it. The toolkit bundles its own copy of obsidian-lib into the integration test plugin and uses no API that 14.0.0 removed (the broken-link-candidates and misplaced-attachment modules).",
-      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/obsidian-dev-toolkit/package.json','utf8')).peerDependencies['@mnaoumov/obsidian-lib'])\"",
-      "expect": "^6.0.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0",
-      "manualCheck": "Remove the override when obsidian-dev-toolkit peer-accepts ^14.0.0."
-    },
     "@puppeteer/browsers": {
       "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@wdio/utils/package.json','utf8')).dependencies['@puppeteer/browsers'])\"",
       "expect": "^2.2.0",
@@ -46,10 +39,10 @@
     },
     "dprint": {
       "section": "devDependencies",
-      "why": "Holds dprint below 0.67.1, the release GHSA-fxr8-mv7q-6p94 (critical, 2026-12-21) reports malware in: its @dprint/darwin-x64 0.67.1 binary, which npm has since removed, so 0.67.1 no longer installs on macOS x64 and npm audit fails every tree that resolves it, with no patched version. dprint pins every platform binary at its own version, so the whole dprint package stays on 0.66.3, the release before. Exact so that the dependency update leaves it alone and this entry is what re-examines it; the same version @mnaoumov/typescript-dev-toolkit 15.3.1 depends on, which this repository's own dprint must equal, or a second copy is nested under the toolkit.",
-      "check": "npm view dprint version",
-      "expect": "0.67.1",
-      "manualCheck": "A newer dprint means: check that GHSA-fxr8-mv7q-6p94 and any later advisory leave it out (`npm view @dprint/darwin-x64@<version>` resolves and `npm audit` passes on it), then move this dependency to a caret on the version @mnaoumov/typescript-dev-toolkit takes, drop this entry, and re-run `npm run format:check`."
+      "why": "Holds dprint at 0.66.3, the version @mnaoumov/typescript-dev-toolkit depends on exactly (15.5.0 still does), which this repository's own dprint must equal, or a second copy is nested under the toolkit. It was first held there because GHSA-fxr8-mv7q-6p94 (critical, 2026-12-21) reports malware in the @dprint/darwin-x64 0.67.1 binary, which npm has since removed. 0.67.2 is outside that advisory, so only the toolkit's pin keeps this one now. Exact so that the dependency update leaves it alone and this entry is what re-examines it.",
+      "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/typescript-dev-toolkit/package.json','utf8')).dependencies.dprint)\"",
+      "expect": "0.66.3",
+      "manualCheck": "When @mnaoumov/typescript-dev-toolkit moves its dprint, check that GHSA-fxr8-mv7q-6p94 and any later advisory leave the new version out (`npm view @dprint/darwin-x64@<version>` resolves and `npm audit` passes on it), then move this dependency to a caret on the version the toolkit takes, drop this entry, and re-run `npm run format:check`."
     },
     "glob": {
       "section": "overrides",
