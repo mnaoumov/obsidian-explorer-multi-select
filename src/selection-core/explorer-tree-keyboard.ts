@@ -1,10 +1,13 @@
 import type { KeymapContext } from 'obsidian';
 
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+
 import type {
   ExplorerTree,
   ExplorerTreeItem
 } from './explorer-tree-items.ts';
 
+import { getEventTargetElement } from '../click/explorer-window-click.ts';
 import {
   getItemsInRange,
   getVisibleChildren,
@@ -245,10 +248,6 @@ export class ExplorerTreeKeyboard {
  * @returns Whether the event's target takes text input.
  */
 export function isEditableTarget(keyboardEvent: KeyboardEvent): boolean {
-  // `targetNode` and `instanceOf` rather than `instanceof`, which is false for an element of a popout window.
-  const target = keyboardEvent.targetNode;
-  return !!target?.instanceOf(HTMLElement) && (
-    target.isContentEditable || target.instanceOf(HTMLInputElement) || target.instanceOf(HTMLTextAreaElement)
-    || target.instanceOf(HTMLSelectElement)
-  );
+  const targetEl = getEventTargetElement(keyboardEvent);
+  return !!targetEl && (castTo<HTMLElement>(targetEl).isContentEditable || targetEl.matches('input, select, textarea'));
 }
