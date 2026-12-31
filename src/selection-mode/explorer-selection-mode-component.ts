@@ -2,7 +2,8 @@ import type { FileExplorerView } from '@obsidian-typings/obsidian-public-latest'
 import type {
   App,
   IconName,
-  TAbstractFile
+  TAbstractFile,
+  WorkspaceLeaf
 } from 'obsidian';
 
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
@@ -46,6 +47,20 @@ const MOVE_MENU_ITEM_ICON_CLASS = 'lucide-folder-tree';
  * The action bar's measured height, which the styles keep free under the tree's last row while the bar floats.
  */
 const ACTION_BAR_HEIGHT_CSS_PROPERTY = '--explorer-multi-select-action-bar-height';
+
+/**
+ * How far the bar Obsidian 1.16 draws natively over the bottom of a phone's drawer reaches into the explorer, which
+ * the styles keep free under the floating action bar.
+ */
+const BOTTOM_INSET_CSS_PROPERTY = '--explorer-multi-select-bottom-inset';
+
+/**
+ * The section core puts the explorer's own header buttons in when it moves them to the More options menu.
+ */
+const NAV_MENU_SECTION = 'nav';
+
+const TOGGLE_ICON = 'list-checks';
+const TOGGLE_LABEL = 'Selection mode';
 
 interface ActionButton {
   readonly el: HTMLElement;
@@ -133,7 +148,13 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
   }
 
   public override onload(): void {
-    this.createToggleButton();
+    if (this.view.containerEl.querySelector('.nav-header.mod-no-buttons')) {
+      // On mobile, Obsidian 1.16 lists the header's buttons in the explorer's More options menu instead, and a button
+      // left in the header floats alone over the tree.
+      this.registerEvent(this.app.workspace.on('leaf-menu', this.onLeafMenu.bind(this)));
+    } else {
+      this.createToggleButton();
+    }
     // Taps are taken on the window, ahead of other plugins that take row clicks on the document.
     registerWindowCaptureClick(this, this.view, this.onClick.bind(this));
     // Capture phase: the rows' own listeners run after these, and must not run for a tap the mode takes.
@@ -201,14 +222,16 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
     // Before the tree, so the tree stays the view's last child: on a phone, Obsidian reserves the space under its
     // Floating buttons with `.nav-header ~ div:last-child`, and a bar after the tree took that padding itself. CSS
     // `order` still draws the bar under the tree where it is not floating.
-    const treeEl = this.view.containerEl.querySelector(':scope > .nav-files-container');
-    if (treeEl) {
-      treeEl.before(actionBarEl);
+    // Since Obsidian 1.16 the tree sits in the view's `.view-content`, so the bar goes before the child that holds it.
+    const treeEl = this.view.containerEl.querySelector('.nav-files-container');
+    const treeHolderEl = [...this.view.containerEl.children].find((el) => el.contains(treeEl));
+    if (treeHolderEl) {
+      treeHolderEl.before(actionBarEl);
     } else {
       this.view.containerEl.append(actionBarEl);
     }
     this.actionBarEl = actionBarEl;
-    this.observeActionBarHeight(actionBarEl);
+    this.observeActionBarRoom(actionBarEl);
     this.countEl = actionBarEl.createDiv({ cls: 'explorer-multi-select-action-bar-count' });
 
     const buttonsEl = actionBarEl.createDiv({ cls: 'explorer-multi-select-action-bar-buttons' });
@@ -252,8 +275,8 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
       return;
     }
     const toggleButtonEl = navButtonsEl.createDiv({ cls: 'clickable-icon nav-action-button explorer-multi-select-toggle-button' });
-    setIcon(toggleButtonEl, 'list-checks');
-    setTooltip(toggleButtonEl, 'Selection mode');
+    setIcon(toggleButtonEl, TOGGLE_ICON);
+    setTooltip(toggleButtonEl, TOGGLE_LABEL);
     toggleButtonEl.addEventListener('click', this.toggle.bind(this));
     this.toggleButtonEl = toggleButtonEl;
   }
@@ -283,7 +306,7 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
     this.toggleButtonEl?.removeClass('is-active');
     this.actionBarResizeObserver?.disconnect();
     this.actionBarResizeObserver = null;
-    this.view.containerEl.setCssProps({ [ACTION_BAR_HEIGHT_CSS_PROPERTY]: '' });
+    this.view.containerEl.setCssProps({ [ACTION_BAR_HEIGHT_CSS_PROPERTY]: '', [BOTTOM_INSET_CSS_PROPERTY]: '' });
     this.actionBarEl?.remove();
     this.actionBarEl = null;
     this.countEl = null;
@@ -303,14 +326,23 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
   }
 
   // On a phone the bar floats over the bottom of the tree, which keeps that much room under its last row. The
-  // Bar's height changes when its buttons wrap, so it is measured rather than guessed.
-  private observeActionBarHeight(actionBarEl: HTMLElement): void {
+  // Bar's height changes when its buttons wrap, so it is measured rather than guessed. So is the room core's native
+  // bar takes: the strip core keeps free for it is empty when that bar is off, and missing before Obsidian 1.16.
+  private observeActionBarRoom(actionBarEl: HTMLElement): void {
     const containerEl = this.view.containerEl;
+    const nativeBarStripEl = containerEl.closest('.workspace-drawer')?.querySelector('.workspace-drawer-bottom-strip');
     // The explorer can live in a popout window, whose own `ResizeObserver` watches its elements.
     const observer = new (castTo<typeof window>(containerEl.win).ResizeObserver)(() => {
-      containerEl.setCssProps({ [ACTION_BAR_HEIGHT_CSS_PROPERTY]: `${String(actionBarEl.offsetHeight)}px` });
+      const bottomInset = nativeBarStripEl ? Math.max(0, containerEl.getBoundingClientRect().bottom - nativeBarStripEl.getBoundingClientRect().top) : 0;
+      containerEl.setCssProps({
+        [ACTION_BAR_HEIGHT_CSS_PROPERTY]: `${String(actionBarEl.offsetHeight)}px`,
+        [BOTTOM_INSET_CSS_PROPERTY]: `${String(bottomInset)}px`
+      });
     });
     observer.observe(actionBarEl);
+    if (nativeBarStripEl) {
+      observer.observe(nativeBarStripEl);
+    }
     this.actionBarResizeObserver = observer;
   }
 
@@ -370,6 +402,24 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
     window.setTimeout(() => {
       this.isSwallowingContextMenu = false;
     }, 0);
+  }
+
+  private onLeafMenu(menu: Menu, leaf: WorkspaceLeaf): void {
+    if (leaf !== this.view.leaf) {
+      return;
+    }
+    menu.addItem((item) => {
+      item
+        .setTitle(TOGGLE_LABEL)
+        .setIcon(TOGGLE_ICON)
+        .setSection(NAV_MENU_SECTION)
+        .setChecked(this._isActive)
+        .onClick(() => {
+          this.toggle();
+          // A phone closes the drawer when a menu opens over it.
+          invokeAsyncSafely(() => this.app.workspace.revealLeaf(leaf));
+        });
+    });
   }
 
   private openContextMenu(mouseEvent: MouseEvent): void {

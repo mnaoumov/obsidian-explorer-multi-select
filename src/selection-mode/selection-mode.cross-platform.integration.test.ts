@@ -2,7 +2,11 @@ import type {
   FileExplorerView,
   FolderTreeItem
 } from '@obsidian-typings/obsidian-public-latest';
-import type { WorkspaceLeaf } from 'obsidian';
+import type {
+  Menu,
+  MenuItem,
+  WorkspaceLeaf
+} from 'obsidian';
 
 import { evalInObsidian } from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
@@ -64,7 +68,7 @@ describe('selection mode in the File explorer', () => {
     await evalInObsidian({ callback: resetExplorerState, vaultPath: getTemporaryVault().path });
   });
 
-  it('turns on from the header button, toggles rows on tap, counts, selects all, clears, inverts and turns off', async () => {
+  it('turns on from the explorer\'s header, toggles rows on tap, counts, selects all, clears, inverts and turns off', async () => {
     const tapResult = await evalInObsidian({
       async callback({ app, lib: { clickElement, waitUntil } }): Promise<TapResult> {
         const WAIT_TIMEOUT_IN_MILLISECONDS = 1500;
@@ -84,8 +88,13 @@ describe('selection mode in the File explorer', () => {
         await (view.fileItems[FOLDER] as FolderTreeItem).setCollapsed(false);
         const activeFilePathBefore = app.workspace.getActiveFile()?.path ?? null;
 
-        await clickElement({ element: getElement('.explorer-multi-select-toggle-button') });
-        await waitFor('selection mode', () => isActive());
+        if (app.isMobile) {
+          pickSelectionModeFromMoreOptions();
+        } else {
+          await clickElement({ element: getElement('.explorer-multi-select-toggle-button') });
+        }
+        // Picked from the menu, the mode also opens the phone's drawer, which draws its rows a moment later.
+        await waitFor('selection mode', () => isActive() && isRowShown());
         const afterToggle = snapshot();
 
         await tap(`${FOLDER}/a.md`, 1);
@@ -134,6 +143,31 @@ describe('selection mode in the File explorer', () => {
 
         function isActive(): boolean {
           return view.containerEl.hasClass('explorer-multi-select-selection-mode');
+        }
+
+        function isRowShown(): boolean {
+          const rowEl = view.fileItems[`${FOLDER}/a.md`]?.selfEl;
+          return rowEl?.isConnected === true && rowEl.getBoundingClientRect().height > 0;
+        }
+
+        // On mobile, core lists the header's buttons in this menu, which it draws natively, out of the page's reach. So
+        // The item is run from the menu core builds.
+        function pickSelectionModeFromMoreOptions(): void {
+          const menus: Menu[] = [];
+          const eventRef = app.workspace.on('leaf-menu', (menu) => {
+            menus.push(menu);
+          });
+          try {
+            leaf.onOpenMoreOptionsMenu(view.containerEl);
+          } finally {
+            app.workspace.offref(eventRef);
+          }
+          const item = menus[0]?.items.find((menuItem): menuItem is MenuItem => 'titleEl' in menuItem && menuItem.titleEl.textContent === 'Selection mode');
+          if (!item?.callback) {
+            throw new Error(`No Selection mode item in the More options menu (${String(menus.length)} menus).`);
+          }
+          menus[0]?.hide();
+          item.callback();
         }
 
         function snapshot(): ModeSnapshot {

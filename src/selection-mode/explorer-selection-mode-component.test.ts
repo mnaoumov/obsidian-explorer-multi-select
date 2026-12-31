@@ -1,6 +1,6 @@
 import type {
-  Menu,
-  MenuItem,
+  MenuItem as MenuItemOriginal,
+  Menu as MenuOriginal,
   TAbstractFile,
   WorkspaceLeaf
 } from 'obsidian';
@@ -9,6 +9,8 @@ import { noopAsync } from '@mnaoumov/typescript-lib/function';
 import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import {
   App,
+  Menu,
+  MenuItem,
   Platform
 } from 'obsidian-test-mocks/obsidian';
 import {
@@ -28,7 +30,7 @@ import { stubResizeObserver } from '../test-helpers/fake-resize-observer.test.he
 import { ExplorerSelectionModeComponent } from './explorer-selection-mode-component.ts';
 
 interface BookmarksLike {
-  readonly onFilesMenu: (menu: Menu, files: TAbstractFile[], source: string, leaf?: WorkspaceLeaf) => void;
+  readonly onFilesMenu: (menu: MenuOriginal, files: TAbstractFile[], source: string, leaf?: WorkspaceLeaf) => void;
 }
 
 interface InternalPluginsHolder {
@@ -81,10 +83,10 @@ describe('ExplorerSelectionModeComponent', () => {
     return el;
   }
 
-  function addMenuItem(menu: Menu, iconClass: string, callback?: () => void): void {
+  function addMenuItem(menu: MenuOriginal, iconClass: string, callback?: () => void): void {
     const iconEl = createDiv();
     iconEl.createSvg('svg', { cls: iconClass });
-    menu.items.push(castTo<MenuItem>({ callback, iconEl }));
+    menu.items.push(castTo<MenuItemOriginal>({ callback, iconEl }));
   }
 
   function click(el: Node, init: MouseEventInit = {}): MouseEvent {
@@ -179,6 +181,15 @@ describe('ExplorerSelectionModeComponent', () => {
     expect(view.containerEl.lastElementChild).toBe(view.tree.containerEl);
   });
 
+  it('puts the bar before the view content that holds the tree, as since Obsidian 1.16', () => {
+    const contentEl = view.containerEl.createDiv({ cls: 'view-content' });
+    contentEl.append(view.tree.containerEl);
+    const mode = loadMode();
+    mode.enter();
+
+    expect(view.containerEl.querySelector('.explorer-multi-select-action-bar')?.nextElementSibling).toBe(contentEl);
+  });
+
   it('appends the bar when the view has no tree element to put it before', () => {
     view.tree.containerEl.remove();
     const mode = loadMode();
@@ -202,6 +213,64 @@ describe('ExplorerSelectionModeComponent', () => {
     mode.exit();
     expect(observer?.isDisconnected).toBe(true);
     expect(view.containerEl.style.getPropertyValue('--explorer-multi-select-action-bar-height')).toBe('');
+  });
+
+  it('keeps the room core\'s native bar takes at the bottom of the drawer while the mode is on', () => {
+    const mode = loadMode();
+    const drawerEl = document.body.createDiv({ cls: 'workspace-drawer' });
+    const stripEl = drawerEl.createDiv({ cls: 'workspace-drawer-bottom-strip' });
+    drawerEl.append(view.containerEl);
+    try {
+      mode.enter();
+      const [observer] = resizeObservers;
+      expect(observer?.targets).toContain(stripEl);
+      vi.spyOn(view.containerEl, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 72, 346, 843));
+
+      vi.spyOn(stripEl, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 811, 346, 104));
+      observer?.callback([], castTo<ResizeObserver>(observer));
+      expect(view.containerEl.style.getPropertyValue('--explorer-multi-select-bottom-inset')).toBe('104px');
+
+      // With the native bar off, the empty strip sits below the explorer.
+      vi.spyOn(stripEl, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 933, 346, 0));
+      observer?.callback([], castTo<ResizeObserver>(observer));
+      expect(view.containerEl.style.getPropertyValue('--explorer-multi-select-bottom-inset')).toBe('0px');
+
+      mode.exit();
+      expect(view.containerEl.style.getPropertyValue('--explorer-multi-select-bottom-inset')).toBe('');
+    } finally {
+      drawerEl.remove();
+    }
+  });
+
+  it('puts its toggle in the More options menu where core lists the header\'s buttons there', () => {
+    view.containerEl.querySelector('.nav-header')?.addClass('mod-no-buttons');
+    const workspace = app.asOriginalType__().workspace;
+    const revealLeafSpy = vi.spyOn(workspace, 'revealLeaf').mockImplementation(noopAsync);
+    const mode = loadMode();
+    expect(view.containerEl.querySelector('.explorer-multi-select-toggle-button')).toBeNull();
+
+    expect(openMoreOptions({})).toHaveLength(0);
+
+    const [enterItem] = openMoreOptions(view.leaf);
+    expect([enterItem?.title__, enterItem?.icon__, enterItem?.section, enterItem?.checked]).toEqual(['Selection mode', 'list-checks', 'nav', false]);
+    enterItem?.onClick__?.(new MouseEvent('click'));
+    expect(mode.isActive).toBe(true);
+    // A phone closes the drawer when a menu opens over it.
+    expect(revealLeafSpy).toHaveBeenCalledWith(view.leaf);
+
+    const [exitItem] = openMoreOptions(view.leaf);
+    expect(exitItem?.checked).toBe(true);
+    exitItem?.onClick__?.(new MouseEvent('click'));
+    expect(mode.isActive).toBe(false);
+
+    mode.unload();
+    expect(openMoreOptions(view.leaf)).toHaveLength(0);
+
+    function openMoreOptions(leaf: unknown): MenuItem[] {
+      const menu = Menu.create2__().asOriginalType2__();
+      workspace.trigger('leaf-menu', menu, leaf);
+      return menu.items.filter((item) => item instanceof MenuItem).map((item) => castTo<MenuItem>(item));
+    }
   });
 
   it('removes its button and its bar on unload, and keeps the selection', () => {
@@ -386,7 +455,7 @@ describe('ExplorerSelectionModeComponent', () => {
     const file = view.tree.addFile('a.md');
     const moveCallback = vi.fn();
     const otherCallback = vi.fn();
-    const filesMenuListener = vi.fn((menu: Menu) => {
+    const filesMenuListener = vi.fn((menu: MenuOriginal) => {
       menu.addSeparator();
       addMenuItem(menu, 'lucide-bookmark', otherCallback);
       addMenuItem(menu, 'lucide-folder-tree', moveCallback);
@@ -415,7 +484,7 @@ describe('ExplorerSelectionModeComponent', () => {
 
   it('bookmarks the selection with the Bookmarks plugin\'s own item, while that plugin is enabled', () => {
     const bookmarkCallback = vi.fn();
-    const onFilesMenu = vi.fn((menu: Menu) => {
+    const onFilesMenu = vi.fn((menu: MenuOriginal) => {
       addMenuItem(menu, 'lucide-bookmark', bookmarkCallback);
     });
     const mode = loadMode();
@@ -444,7 +513,7 @@ describe('ExplorerSelectionModeComponent', () => {
     expect(() => click(actionButton('bookmark'))).not.toThrow();
 
     bookmarks = {
-      onFilesMenu: (menu: Menu): void => {
+      onFilesMenu: (menu: MenuOriginal): void => {
         addMenuItem(menu, 'lucide-bookmark');
       }
     };

@@ -25,14 +25,12 @@ import {
 
 interface FloatingActionBarLayout {
   readonly barTop: number;
+  // Down to whatever is under the bar: the bar core draws natively over the drawer, or the end of the explorer.
   readonly gapBelowBar: number;
+  readonly isNativeBarShown: boolean;
   readonly lastRowBottom: number;
   readonly navButtonsDisplay: string;
   readonly position: string;
-}
-
-interface FloatingNavigationInput {
-  readonly isFloatingNavigation: boolean;
 }
 
 interface LongPressInput {
@@ -47,6 +45,12 @@ interface LongPressSnapshot {
   readonly paths: string[];
 }
 
+interface NavigationInput {
+  readonly isFloatingNavigation: boolean;
+  // Core's own bar at the bottom of the drawer, drawn natively over the page.
+  readonly isNativeInterface: boolean;
+}
+
 interface SettingResult {
   readonly isEnabled: boolean;
 }
@@ -54,7 +58,6 @@ interface SettingResult {
 describe('long-press selection mode in the File explorer', () => {
   afterEach(async () => {
     await evalInObsidian({ callback: resetExplorerState, vaultPath: getTemporaryVault().path });
-    await evalInObsidian({ callback: setFloatingNavigation, input: { isFloatingNavigation: true } satisfies FloatingNavigationInput, vaultPath: getTemporaryVault().path });
   });
 
   it('enters selection mode with the row selected, then leaves the next long-press to core\'s menu', async () => {
@@ -76,20 +79,6 @@ describe('long-press selection mode in the File explorer', () => {
     expect(afterSecondLongPress.isActive).toBe(true);
   });
 
-  it.each([true, false])('floats the action bar at the bottom of the drawer in place of the explorer\'s buttons, clear of the last row, with floating navigation %s', async (isFloatingNavigation) => {
-    await evalInObsidian({ callback: setFloatingNavigation, input: { isFloatingNavigation } satisfies FloatingNavigationInput, vaultPath: getTemporaryVault().path });
-    await evalInObsidian({ callback: resetDrawer, vaultPath: getTemporaryVault().path });
-    const layout = await evalInObsidian({ callback: measureFloatingActionBar, vaultPath: getTemporaryVault().path });
-
-    expect(layout.position).toBe('absolute');
-    expect(layout.navButtonsDisplay).toBe('none');
-    // The pill sits a small margin above the bottom of the explorer, not with an empty band under it.
-    expect(layout.gapBelowBar).toBeGreaterThanOrEqual(0);
-    expect(layout.gapBelowBar).toBeLessThan(24);
-    // Scrolled to the end, the tree's last row ends above the pill.
-    expect(layout.lastRowBottom).toBeLessThanOrEqual(layout.barTop);
-  });
-
   it('leaves the long-press to core\'s menu while its setting is off', async () => {
     try {
       const settingOff = await setSetting(false);
@@ -107,6 +96,27 @@ describe('long-press selection mode in the File explorer', () => {
       const settingOn = await setSetting(true);
       expect(settingOn.isEnabled).toBe(true);
     }
+  });
+
+  // Last, and the native interface stays off after them: turned back on while Obsidian runs, it leaves the drawer and
+  // the settings unreachable for every later test.
+  it.each<NavigationInput>([
+    { isFloatingNavigation: true, isNativeInterface: true },
+    { isFloatingNavigation: true, isNativeInterface: false },
+    { isFloatingNavigation: false, isNativeInterface: false }
+  ])('floats the action bar above whatever is at the bottom of the drawer, clear of the last row: floating navigation $isFloatingNavigation, native interface $isNativeInterface', async (navigation) => {
+    await evalInObsidian({ callback: setNavigation, input: { ...navigation }, vaultPath: getTemporaryVault().path });
+    await evalInObsidian({ callback: resetDrawer, vaultPath: getTemporaryVault().path });
+    const layout = await evalInObsidian({ callback: measureFloatingActionBar, vaultPath: getTemporaryVault().path });
+
+    expect(layout.position).toBe('absolute');
+    expect(layout.navButtonsDisplay).toBe('none');
+    expect(layout.isNativeBarShown).toBe(navigation.isNativeInterface);
+    // The pill sits a small margin above the native bar or the bottom of the explorer, with no empty band under it.
+    expect(layout.gapBelowBar).toBeGreaterThanOrEqual(0);
+    expect(layout.gapBelowBar).toBeLessThan(24);
+    // Scrolled to the end, the tree's last row ends above the pill.
+    expect(layout.lastRowBottom).toBeLessThanOrEqual(layout.barTop);
   });
 });
 
@@ -258,9 +268,13 @@ async function measureFloatingActionBar({ app, lib: { waitUntil } }: CommonArgum
     throw new Error('The tree has no rows.');
   }
   const barRect = barEl.getBoundingClientRect();
+  const explorerBottom = view.containerEl.getBoundingClientRect().bottom;
+  // The page cannot see the native bar, only the strip core keeps free for it.
+  const nativeBarTop = view.containerEl.closest('.workspace-drawer')?.querySelector('.workspace-drawer-bottom-strip')?.getBoundingClientRect().top ?? explorerBottom;
   const layout: FloatingActionBarLayout = {
     barTop: barRect.top,
-    gapBelowBar: view.containerEl.getBoundingClientRect().bottom - barRect.bottom,
+    gapBelowBar: Math.min(explorerBottom, nativeBarTop) - barRect.bottom,
+    isNativeBarShown: nativeBarTop < explorerBottom,
     lastRowBottom: lastRowEl.getBoundingClientRect().bottom,
     navButtonsDisplay: getComputedStyle(navButtonsEl).display,
     position: getComputedStyle(barEl).position
@@ -279,12 +293,13 @@ async function measureFloatingActionBar({ app, lib: { waitUntil } }: CommonArgum
   }
 }
 
-// Sets Obsidian's own `Floating navigation` option, whose body class the action bar's CSS depends on.
-async function setFloatingNavigation({ isFloatingNavigation, lib: { useVaultConfig, waitUntil } }: CommonArguments & FloatingNavigationInput): Promise<void> {
+// Sets Obsidian's own `Floating navigation` and `Native interface` options, which decide what is at the bottom of the
+// drawer. Their body classes show when each has taken effect. The native interface forces floating navigation on.
+async function setNavigation({ isFloatingNavigation, isNativeInterface, lib: { useVaultConfig, waitUntil } }: CommonArguments & NavigationInput): Promise<void> {
   const WAIT_TIMEOUT_IN_MILLISECONDS = 3000;
   // Installing an override restores the one installed before it, so each call replaces the last.
-  await useVaultConfig({ values: { floatingNavigation: isFloatingNavigation } });
-  await waitUntil({ predicate: () => document.body.hasClass('is-floating-nav') === isFloatingNavigation, timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS });
+  await useVaultConfig({ values: { floatingNavigation: isFloatingNavigation, mobileNativeInterface: isNativeInterface } });
+  await waitUntil({ predicate: () => document.body.hasClass('is-floating-nav') === isFloatingNavigation && document.body.hasClass('has-native-chrome') === isNativeInterface, timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS });
 }
 
 // Sets the toggle rather than flipping it, so a retry after a failure cannot invert it. A tap on the phone can be

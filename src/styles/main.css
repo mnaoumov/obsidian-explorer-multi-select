@@ -72,7 +72,8 @@
 
 .is-phone .workspace-drawer .explorer-multi-select-action-bar {
   position: absolute;
-  inset: auto var(--size-4-3) var(--size-4-2);
+  /* Above the bar Obsidian 1.16 draws natively over the bottom of the drawer. */
+  inset: auto var(--size-4-3) calc(var(--explorer-multi-select-bottom-inset, 0px) + var(--size-4-2));
   z-index: 2;
   border: var(--border-width) solid var(--background-modifier-border);
   border-radius: var(--radius-xl);
@@ -92,10 +93,14 @@
   box-shadow: var(--raised-shadow);
 }
 
-/* The tree keeps the pill's measured height free under its last row. Specific enough to win over Obsidian's
-   `.nav-header ~ div:last-child` padding, which is sized for the buttons the pill replaces. */
-.is-mobile.is-phone .workspace-drawer .workspace-leaf-content.explorer-multi-select-selection-mode > .nav-header ~ .nav-files-container:last-child {
-  padding-bottom: calc(var(--explorer-multi-select-action-bar-height, 0px) + var(--size-4-2) * 2);
+/* The tree keeps the pill's measured height free under its last row, and the room of the native bar under the pill.
+   The repeated class only adds specificity: Obsidian's own paddings here, for the buttons the pill replaces and for
+   the native bar, weigh up to eight classes and an element. */
+.is-mobile.is-phone .workspace-drawer .workspace-leaf-content.explorer-multi-select-selection-mode .nav-files-container.nav-files-container.nav-files-container.nav-files-container {
+  --explorer-multi-select-tree-end: calc(var(--explorer-multi-select-action-bar-height, 0px) + var(--explorer-multi-select-bottom-inset, 0px) + var(--size-4-2) * 2);
+
+  padding-bottom: var(--explorer-multi-select-tree-end);
+  scroll-padding-bottom: var(--explorer-multi-select-tree-end);
 }
 
 /* The batch delete confirmation: a long selection scrolls inside the list instead of growing the modal. */
