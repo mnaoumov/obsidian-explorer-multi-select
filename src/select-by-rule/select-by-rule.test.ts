@@ -108,7 +108,7 @@ describe('select-by-rule', () => {
     }
 
     function statusRule(value: string): ItemRule {
-      return createPropertyRule((file: TFile) => frontmatterByPath.get(file.path), 'status', value);
+      return createPropertyRule((file) => frontmatterByPath.get(file.path), 'status', value);
     }
 
     it('matches a scalar or any list element as text, ignoring case', () => {

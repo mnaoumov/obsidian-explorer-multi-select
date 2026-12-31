@@ -247,8 +247,8 @@ export class ExplorerSelectionModeComponent extends ComponentEx {
   }
 
   private createToggleButton(): void {
-    const navButtonsEl = this.view.containerEl.querySelector('.nav-buttons-container');
-    if (!navButtonsEl?.instanceOf(HTMLElement)) {
+    const navButtonsEl = this.view.containerEl.querySelector<HTMLElement>('.nav-buttons-container');
+    if (!navButtonsEl) {
       return;
     }
     const toggleButtonEl = navButtonsEl.createDiv({ cls: 'clickable-icon nav-action-button explorer-multi-select-toggle-button' });

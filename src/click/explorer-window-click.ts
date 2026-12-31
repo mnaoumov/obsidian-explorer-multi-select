@@ -1,6 +1,8 @@
 import type { FileExplorerView } from '@obsidian-typings/obsidian-public-latest';
 import type { Component } from 'obsidian';
 
+import { castTo } from '@mnaoumov/typescript-lib/object-utils';
+
 import type { ExplorerTreeItem } from '../selection-core/explorer-tree-items.ts';
 
 /**
@@ -12,7 +14,8 @@ import type { ExplorerTreeItem } from '../selection-core/explorer-tree-items.ts'
  */
 export function getEventTargetElement(uiEvent: UIEvent): Element | null {
   const targetNode = uiEvent.targetNode;
-  return targetNode?.instanceOf(Element) ? targetNode : null;
+  // `nodeType` rather than `instanceof`, which is false for an element of a popout window before Obsidian 1.16.0.
+  return targetNode?.nodeType === Node.ELEMENT_NODE ? castTo<Element>(targetNode) : null;
 }
 
 /**
