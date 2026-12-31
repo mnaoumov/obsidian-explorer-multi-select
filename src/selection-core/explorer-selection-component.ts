@@ -11,7 +11,6 @@ import type {
 import { CallbackLayoutReadyComponent } from '@mnaoumov/obsidian-lib/components/layout-ready-component';
 import { MonkeyAroundComponent } from '@mnaoumov/obsidian-lib/components/monkey-around-component';
 import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
-import { castTo } from '@mnaoumov/typescript-lib/object-utils';
 import { ensureNonNullable } from '@mnaoumov/typescript-lib/type-guards';
 import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
 import { Platform } from 'obsidian';
@@ -249,9 +248,7 @@ export class ExplorerSelectionComponent extends MonkeyAroundComponent {
     this.registerMethodPatch({
       $object: tree,
       methodName: 'handleItemSelection',
-      patchHandler: ({ fallback, originalArguments: [mouseEvent, item] }) =>
-        // TODO(T3643): Drop `castTo` once `obsidian-typings` releases `handleItemSelection` returning `boolean`.
-        click.handleItemSelection(mouseEvent, item, castTo<() => boolean>(fallback))
+      patchHandler: ({ fallback, originalArguments: [mouseEvent, item] }) => click.handleItemSelection(mouseEvent, item, fallback)
     });
 
     // Every core change to the selection goes through these three methods, except the explorer's own
