@@ -84,7 +84,7 @@ Core's menu for several items has no way to open them. It gains **Open in new ta
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="Every option is a toggle in the settings tab" width="600"></a>
+<a href="https://github.com/mnaoumov/obsidian-explorer-multi-select/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="The plugin's options, in its settings tab" width="600"></a>
 
 <!-- markdownlint-enable MD033 -->
 

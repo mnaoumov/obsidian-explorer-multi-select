@@ -78,17 +78,23 @@ export function pollStage({ app, notePath, stage }: CommonArguments & StageInput
     'batch-delete': () =>
       activeDocument.querySelector(':scope .modal-container .explorer-multi-select-batch-delete')?.closest('.modal')?.querySelector('.modal-title')
         ?.textContent ?? '',
-    'more-menu': () => activeDocument.querySelectorAll(':scope .menu .menu-item').length > 0 ? 'menu' : '',
+    // The menu itself is a native view that the page cannot see, so the suite that stages it looks for it on the device.
+    'more-menu': readActionBarCount,
     'rule-prompt': () => {
       const inputEl = activeDocument.querySelector<HTMLInputElement>(':scope .modal-container input[type="text"]');
       const title = activeDocument.querySelector(':scope .modal-container .modal-title')?.textContent ?? '';
       return inputEl?.value ? `${title}: ${inputEl.value}` : '';
     },
     'selection-count': () => activeDocument.querySelector(':scope .explorer-multi-select-status-bar-item')?.textContent ?? '',
-    'selection-mode': () => activeDocument.querySelector(':scope .explorer-multi-select-action-bar-count')?.textContent ?? '',
+    'selection-mode': readActionBarCount,
     'settings': () => app.setting.activeTab?.id === PLUGIN_ID && app.setting.activeTab.containerEl.querySelector('.setting-item-name') ? 'settings' : ''
   };
   return readers[stage]();
+
+  // Read through the view, since a phone's drawer is a page of its own while the native interface is on.
+  function readActionBarCount(): string {
+    return app.workspace.getLeavesOfType('file-explorer')[0]?.view.containerEl.querySelector('.explorer-multi-select-action-bar-count')?.textContent ?? '';
+  }
 
   function isNoteRendered(path: string): boolean {
     const leaf = app.workspace.getLeavesOfType('markdown').find((markdownLeaf) => markdownLeaf.getViewState().state?.['file'] === path);
@@ -181,7 +187,10 @@ export async function startStage({ app, lib, notePath, obsidianModule, stage }: 
           predicate: () => getMoreButton().getBoundingClientRect().width > 0,
           timeoutInMilliseconds: WAIT_TIMEOUT_IN_MILLISECONDS
         });
-        await lib.clickElement({ element: getMoreButton() });
+        // Not a trusted tap: it would land on the main page, and the drawer is a page of its own. Core opens the menu
+        // where the click was, so the event says where the button is.
+        const rect = getMoreButton().getBoundingClientRect();
+        getMoreButton().dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2 }));
       }
       break;
     }
@@ -256,9 +265,9 @@ export async function startStage({ app, lib, notePath, obsidianModule, stage }: 
   }
 
   function getMoreButton(): HTMLElement {
-    const el = view.containerEl.querySelector('[data-action="more"]');
-    if (!(el instanceof HTMLElement)) {
-      throw new TypeError('No More button.');
+    const el = view.containerEl.querySelector<HTMLElement>('[data-action="more"]');
+    if (!el) {
+      throw new Error('No More button.');
     }
     return el;
   }

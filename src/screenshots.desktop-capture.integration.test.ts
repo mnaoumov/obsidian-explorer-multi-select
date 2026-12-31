@@ -158,7 +158,7 @@ describe('desktop store screenshots', () => {
 
   it('5 - the settings tab', { timeout: TEST_TIMEOUT_IN_MILLISECONDS }, async () => {
     expect(await stage('settings', null, 'settings')).toBe('settings');
-    await shoot(5, 'Every option is a toggle in the settings tab');
+    await shoot(5, 'The plugin\'s options, in its settings tab');
   });
 });
 

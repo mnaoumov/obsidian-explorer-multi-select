@@ -8,13 +8,20 @@
  * in the left drawer is the first frame, since touch is where core has no multi-select at all. A phone has no
  * status bar, so the desktop's count frame is replaced by core's own menu for the selection, which More opens.
  *
- * There is no mobile equivalent of the desktop viewport override, so the capture is always the device's own
- * framebuffer, and the AVD is built at exactly the 900x1600 the directory asks for: see `SCREENSHOT_AVD_NAME` in
+ * Since Obsidian 1.16 the app draws its own bar over the bottom of the drawer, and its menus, natively and outside the
+ * page. A page capture shows neither, so every frame is a device screenshot. `obsidian-integration-testing` opens its
+ * vaults with that native interface off, so `beforeAll` turns it on in the vault's `app.json` and reloads the page.
+ *
+ * The caption band covers the bottom of a frame, which is where the native bar is, and CSS cannot lift a native view.
+ * So the display itself is made shorter for the run, and the band goes under the picture: see
+ * `DISPLAY_HEIGHT_IN_PIXELS`. The AVD is 900x1600, the size the directory asks for: see `SCREENSHOT_AVD_NAME` in
  * `scripts/vitest-config.ts`.
  *
  * Excluded from `npm run test:integration` by its file name: see the `capture-screenshots:android` project in
  * `scripts/vitest-config.ts`. Capturing is an explicit operation (`npm run capture:screenshots`).
  */
+
+import type { CommonArguments } from 'obsidian-integration-testing';
 
 import {
   mkdirSync,
@@ -24,19 +31,24 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleepInNode } from 'node:timers/promises';
 import {
-  captureObsidianScreenshot,
+  captureDeviceScreenshot,
   computeLabelBand,
   evalInObsidian,
   labelScreenshot,
   pollInObsidian,
-  readPngDimensions
+  readPngDimensions,
+  resolveEmulatorDeviceId,
+  runAdbText
 } from 'obsidian-integration-testing';
 import { getTemporaryVault } from 'obsidian-integration-testing/vitest-global-setup-plugin';
+import sharp from 'sharp';
 import {
+  afterAll,
   beforeAll,
   describe,
   expect,
-  it
+  it,
+  vi
 } from 'vitest';
 
 import type { ScreenshotStage } from './test-helpers/screenshot-stages.test.helper.ts';
@@ -44,12 +56,39 @@ import type { ScreenshotStage } from './test-helpers/screenshot-stages.test.help
 import {
   areAllLinksResolved,
   pollStage,
-  reserveCaptionBand,
   startStage
 } from './test-helpers/screenshot-stages.test.helper.ts';
 
 const WIDTH_IN_PIXELS = 900;
 const HEIGHT_IN_PIXELS = 1600;
+
+/**
+ * The AVD `scripts/vitest-config.ts` runs this suite on.
+ */
+const AVD_NAME = 'obsidian_screenshots';
+
+/**
+ * The height of the AVD's status bar, 24dp at its density of 320. Obsidian draws only its background there, and the clock
+ * and the battery change between runs, so {@link shoot} paints the bar over.
+ */
+const STATUS_BAR_HEIGHT_IN_PIXELS = 48;
+
+/**
+ * A row of the status bar below its clock and icons, which shows only the background.
+ */
+const STATUS_BAR_BACKGROUND_ROW_IN_PIXELS = 44;
+
+const CAPTION_BAND_HEIGHT_IN_PIXELS = computeLabelBand({ imageHeightInPixels: HEIGHT_IN_PIXELS, imageWidthInPixels: WIDTH_IN_PIXELS }).heightInPixels;
+
+/**
+ * The display's height for the length of the run: what is left of a frame once the caption band has its room.
+ */
+const DISPLAY_HEIGHT_IN_PIXELS = HEIGHT_IN_PIXELS - CAPTION_BAND_HEIGHT_IN_PIXELS;
+
+/**
+ * What the drawer's title says instead of the random name of the temporary vault.
+ */
+const VAULT_NAME = 'Demo vault';
 
 /**
  * A cold-booted AVD renders its first view far more slowly than a warm desktop does.
@@ -60,6 +99,13 @@ const TEST_TIMEOUT_IN_MILLISECONDS = 600_000;
 
 const POLL_INTERVAL_IN_MILLISECONDS = 500;
 
+const NATIVE_MENU_TIMEOUT_IN_MILLISECONDS = 20_000;
+
+/**
+ * Time for the page to be gone after it is told to reload, so the next closure reaches the new one.
+ */
+const RELOAD_DELAY_IN_MILLISECONDS = 5000;
+
 /**
  * Time for a drawer to finish sliding, or a view to finish laying out, after its content is ready.
  */
@@ -67,19 +113,42 @@ const SETTLE_DELAY_IN_MILLISECONDS = 1500;
 
 const IMAGES_DIRECTORY = join(process.cwd(), 'images', 'screenshots');
 
+let deviceId = '';
+
 beforeAll(async () => {
+  deviceId = await resolveEmulatorDeviceId({ avdName: AVD_NAME });
+  await runAdbText({ commandArguments: ['shell', 'wm', 'size', `${String(WIDTH_IN_PIXELS)}x${String(DISPLAY_HEIGHT_IN_PIXELS)}`], deviceId });
+
   await evalInObsidian({
-    async callback({ app, lib }): Promise<void> {
-      app.changeTheme('obsidian');
-      // Each note opens with its own `# H1`, so the inline title would print every name twice. The vault is a
-      // Throwaway copy of the demo vault, so the override is left installed for the whole suite.
-      await lib.useVaultConfig({ values: { showInlineTitle: false } });
+    async callback({ app }): Promise<void> {
+      const CLOSURE_RETURN_DELAY_IN_MILLISECONDS = 500;
+      // Written to the file rather than set on the running app, which reads the native interface only as it starts.
+      // Each note opens with its own `# H1`, so the inline title would print every name twice.
+      await app.vault.adapter.process(`${app.vault.configDir}/app.json`, (json) => {
+        const config = JSON.parse(json) as Record<string, unknown>;
+        return JSON.stringify({ ...config, mobileNativeInterface: true, showInlineTitle: false });
+      });
+      window.setTimeout(() => {
+        location.reload();
+      }, CLOSURE_RETURN_DELAY_IN_MILLISECONDS);
     },
     vaultPath: vaultPath()
   });
+  await sleepInNode(RELOAD_DELAY_IN_MILLISECONDS);
+  await pollInObsidian({
+    intervalInMilliseconds: POLL_INTERVAL_IN_MILLISECONDS,
+    poll: isReloadedWithNativeInterface,
+    timeoutInMilliseconds: RENDER_TIMEOUT_IN_MILLISECONDS,
+    timeoutMessage: 'Obsidian never came back with its native interface on',
+    until: (isReloaded: boolean): boolean => isReloaded,
+    vaultPath: vaultPath()
+  });
   await evalInObsidian({
-    callback: reserveCaptionBand,
-    input: { bandHeightInPixels: computeLabelBand({ imageHeightInPixels: HEIGHT_IN_PIXELS, imageWidthInPixels: WIDTH_IN_PIXELS }).heightInPixels },
+    callback({ app, vaultName }): void {
+      app.changeTheme('obsidian');
+      app.vault.getName = (): string => vaultName;
+    },
+    input: { vaultName: VAULT_NAME },
     vaultPath: vaultPath()
   });
   await pollInObsidian({
@@ -94,6 +163,13 @@ beforeAll(async () => {
   await sleepInNode(SETTLE_DELAY_IN_MILLISECONDS);
 }, TEST_TIMEOUT_IN_MILLISECONDS);
 
+afterAll(async () => {
+  // The override outlives the run and a reboot, and every other suite that uses the AVD expects its own size.
+  if (deviceId) {
+    await runAdbText({ commandArguments: ['shell', 'wm', 'size', 'reset'], deviceId });
+  }
+});
+
 describe('mobile store screenshots', () => {
   it('1 - selection mode in the drawer', { timeout: TEST_TIMEOUT_IN_MILLISECONDS }, async () => {
     expect(await stage('selection-mode', '01 Selection mode.md', '2 files, 1 folder')).toBe('2 files, 1 folder');
@@ -101,8 +177,13 @@ describe('mobile store screenshots', () => {
   });
 
   it('2 - core\'s menu for the selection', { timeout: TEST_TIMEOUT_IN_MILLISECONDS }, async () => {
-    expect(await stage('more-menu', '01 Selection mode.md', 'menu')).toBe('menu');
+    expect(await stage('more-menu', '01 Selection mode.md', '2 files, 1 folder')).toBe('2 files, 1 folder');
+    await waitForNativeMenu();
+    await sleepInNode(SETTLE_DELAY_IN_MILLISECONDS);
     await shoot(2, 'More opens core\'s own menu for them all');
+    // The page cannot close a native menu.
+    await runAdbText({ commandArguments: ['shell', 'input', 'keyevent', 'KEYCODE_BACK'], deviceId });
+    await sleepInNode(SETTLE_DELAY_IN_MILLISECONDS);
   });
 
   it('3 - a select-by-rule prompt', { timeout: TEST_TIMEOUT_IN_MILLISECONDS }, async () => {
@@ -118,29 +199,53 @@ describe('mobile store screenshots', () => {
 
   it('5 - the settings tab', { timeout: TEST_TIMEOUT_IN_MILLISECONDS }, async () => {
     expect(await stage('settings', null, 'settings')).toBe('settings');
-    await shoot(5, 'Every option is a toggle in the settings tab');
+    await shoot(5, 'The plugin\'s options, in its settings tab');
   });
 });
 
 /**
- * Captures the device framebuffer, captions it, and writes it as `images/screenshots/screenshot-mobile-<index>.png`.
+ * Reads whether the page has reloaded with the native interface on, and the plugin with it.
  *
- * The AVD is 900x1600, so the device frame IS the directory's size. Asserting it here keeps that true: run this
- * against any other AVD and it fails loudly instead of quietly shipping an off-spec image.
+ * @param params - The closure arguments.
+ * @returns Whether Obsidian is ready for the first frame.
+ */
+function isReloadedWithNativeInterface({ app }: CommonArguments): boolean {
+  return app.workspace.layoutReady && document.body.hasClass('has-native-chrome') && app.plugins.plugins['explorer-multi-select'] !== undefined;
+}
+
+/**
+ * Photographs the device, captions the picture, and writes it as `images/screenshots/screenshot-mobile-<index>.png`.
  *
  * @param index - The 1-based listing position.
- * @param caption - The caption drawn across the bottom of the frame.
+ * @param caption - The caption drawn under the picture.
  */
 async function shoot(index: number, caption: string): Promise<void> {
-  const bytes = await captureObsidianScreenshot({ vaultPath: vaultPath() });
+  const bytes = await captureDeviceScreenshot({ deviceId, vaultPath: vaultPath() });
 
+  // On any other AVD, or with the display's size not applied, this fails rather than shipping an off-spec image.
   expect(readPngDimensions(bytes)).toStrictEqual({
-    heightInPixels: HEIGHT_IN_PIXELS,
+    heightInPixels: DISPLAY_HEIGHT_IN_PIXELS,
     widthInPixels: WIDTH_IN_PIXELS
   });
 
-  // Captioned after capture, so the frame stays an untouched device screenshot and rewording a label needs no re-shoot.
-  const labeled = await labelScreenshot(bytes, { text: caption });
+  // The harness's `paintOutStatusBar` fills the bar with one color, but beside an open drawer it has two. So one row of
+  // its background is stretched over the whole bar.
+  const statusBarBackground = await sharp(bytes)
+    .extract({ height: 1, left: 0, top: STATUS_BAR_BACKGROUND_ROW_IN_PIXELS, width: WIDTH_IN_PIXELS })
+    .resize({ fit: 'fill', height: STATUS_BAR_HEIGHT_IN_PIXELS, kernel: 'nearest', width: WIDTH_IN_PIXELS })
+    .png()
+    .toBuffer();
+  const picture = await sharp(bytes)
+    .composite([{ input: statusBarBackground, left: 0, top: 0 }])
+    .extend({ bottom: CAPTION_BAND_HEIGHT_IN_PIXELS })
+    .png()
+    .toBuffer();
+  const labeled = await labelScreenshot(new Uint8Array(picture), { text: caption });
+
+  expect(readPngDimensions(labeled)).toStrictEqual({
+    heightInPixels: HEIGHT_IN_PIXELS,
+    widthInPixels: WIDTH_IN_PIXELS
+  });
 
   mkdirSync(IMAGES_DIRECTORY, { recursive: true });
   writeFileSync(join(IMAGES_DIRECTORY, `screenshot-mobile-${String(index)}.png`), labeled);
@@ -171,4 +276,14 @@ async function stage(screenshotStage: ScreenshotStage, notePath: null | string, 
 
 function vaultPath(): string {
   return getTemporaryVault().path;
+}
+
+/**
+ * Waits until core's native menu is open, which nothing in the page can tell. On the device it is a window of its own.
+ */
+async function waitForNativeMenu(): Promise<void> {
+  // `uiautomator` could name the menu's items, but Android kills it while Appium holds the accessibility connection.
+  await vi.waitFor(async () => {
+    expect(await runAdbText({ commandArguments: ['shell', 'dumpsys', 'window', 'windows'], deviceId })).toContain('Pop-Up Window');
+  }, { interval: POLL_INTERVAL_IN_MILLISECONDS, timeout: NATIVE_MENU_TIMEOUT_IN_MILLISECONDS });
 }
