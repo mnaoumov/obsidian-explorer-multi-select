@@ -19,7 +19,7 @@ Select many files and folders in the built-in File explorer: checkboxes for touc
 ## Quick start
 
 1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/explorer-multi-select) and enable it.
-2. Click the **Selection mode** button in the File explorer's header, or long-press a row on mobile.
+2. Click the **Selection mode** button in the File explorer's header. On mobile, long-press a row, or pick **Selection mode** in the File explorer's `•••` menu.
 3. Tap rows to tick them, then use **Move**, **Bookmark** or **Delete** in the bar under the tree, and **Done** to finish.
 
 The documentation is an interactive demo vault, with buttons that select rows, run the commands and flip the settings for you. You can open it by:

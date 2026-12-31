@@ -11,7 +11,7 @@ caption: Turn selection mode on
 await require('/demoSetup.ts').runCommandInFolder(app, 'Materials/01 Selection mode', 'toggle-selection-mode');
 ```
 
-Manual equivalent: click the **Selection mode** button in the File explorer's header, or run `Explorer Multi-Select: Toggle selection mode` from the Command Palette (`Ctrl+P` / `Cmd+P`).
+Manual equivalent: click the **Selection mode** button in the File explorer's header (on mobile, pick it in the File explorer's `•••` menu), or run `Explorer Multi-Select: Toggle selection mode` from the Command Palette (`Ctrl+P` / `Cmd+P`).
 
 Every row now has a checkbox. Click [Apple](<./Materials/01 Selection mode/Apple.md>) and [Cherry](<./Materials/01 Selection mode/Cherry.md>) in `Materials/01 Selection mode`, which also holds [Banana](<./Materials/01 Selection mode/Banana.md>) and a **Fruit basket** folder with [Date](<./Materials/01 Selection mode/Fruit basket/Date.md>) in it: each click ticks the row and opens nothing. The bar under the tree counts what is selected and offers the actions below. On a phone it floats at the bottom of the sidebar instead, in place of the File explorer's own buttons, which come back with **Done**.
 
