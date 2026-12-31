@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 1.5.0
+
+This release has 1 new feature, 1 fix and 1 documentation change. 8 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **commands:** add `Request a feature` and `Start a discussion`
+
+### Fixed
+
+- **settings:** never save the defaults over settings that could not be read
+
+### Documentation
+
+- add .env.example with every key of .env
+
 ## 1.4.0
 
 This release has 1 new feature, 1 fix and 2 documentation changes. 7 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
