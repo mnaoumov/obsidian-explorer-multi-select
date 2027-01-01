@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 1.5.1
+
+This release has 1 fix and 2 documentation changes. 2 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### Fixed
+
+- **selection-mode:** keep the action bar and its toggle reachable on Obsidian 1.16 phones
+
+### Documentation
+
+- re-take the phone screenshots with Obsidian's native bar in the drawer
+- say how to tell an event target's type in every supported version
+
 ## 1.5.0
 
 This release has 1 new feature, 1 fix and 1 documentation change. 8 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
