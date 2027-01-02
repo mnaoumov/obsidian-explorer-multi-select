@@ -4,7 +4,7 @@ Core highlights the selected rows and says nothing else, so in a long or collaps
 
 ## Watch it change
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Select two files and a folder
 ---
@@ -17,7 +17,7 @@ The status bar now reads **2 files, 1 folder**. Alt-click one more row and the c
 
 On mobile, where Obsidian has no status bar, the action bar of [01 Selection mode](<./01 Selection mode.md>) shows the same count.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear the counted selection
 ---

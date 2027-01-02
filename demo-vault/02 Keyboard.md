@@ -17,7 +17,7 @@ Core's File explorer can grow a selection with Shift+Up/Down, but it cannot sele
 
 The keys act on the File explorer only while it has the keyboard focus. Press the button, then press keys straight away, without clicking anywhere else.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Focus Apple in the File explorer
 ---
@@ -35,7 +35,7 @@ Now try, in order:
 5. Press `Shift+Space`. The whole selection is cleared.
 6. Press `Shift+End`. The selection runs from **Banana** to the last row the File explorer shows, and the focus jumps there. Press `Shift+Home` and it runs from **Banana** up to the first row instead.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear the keyboard selection
 ---

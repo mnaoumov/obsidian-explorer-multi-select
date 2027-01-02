@@ -180,7 +180,7 @@ async function resetScene(): Promise<void> {
       const leaf = app.workspace.getLeavesOfType('markdown').find((markdownLeaf) => markdownLeaf.getViewState().state?.['file'] === notePath);
       const previewEl = leaf?.view.containerEl.querySelector('.markdown-preview-view');
       // Until `CodeScript Toolkit` has rendered a button, its fence shows as a plain code block.
-      return !!previewEl?.querySelector('h1') && !previewEl.querySelector('code.language-code-button')
+      return !!previewEl?.querySelector('h1') && !previewEl.querySelector('code.language-codescript-toolkit-button')
         && !activeDocument.querySelector('.explorer-multi-select-selection-mode');
     },
     async start({ app, expandedFolders, explorerWidthInPixels, lib, notePath }): Promise<void> {
