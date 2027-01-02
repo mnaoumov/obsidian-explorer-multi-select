@@ -4,7 +4,7 @@ Selection mode puts a checkbox on every row of the File explorer and an action b
 
 ## Turn it on
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn selection mode on
 ---
@@ -38,7 +38,7 @@ A long-press on a row turns selection mode on with that row selected. A second l
 
 ## Turn it off
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn selection mode off
 ---

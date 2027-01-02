@@ -8,7 +8,7 @@ The buttons below focus `Materials/04 Select by rule` and run the command, so th
 
 ## By extension
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Select by extension in the rule folder
 ---
@@ -21,7 +21,7 @@ Type `canvas` and press **Select**: only **Roadmap** is selected. Run it again w
 
 ## By glob pattern
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Select by glob pattern in the rule folder
 ---
@@ -34,7 +34,7 @@ A pattern without a `/` matches the name, so `*a*` selects every row whose name 
 
 ## By property value
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Select by property value in the rule folder
 ---
@@ -49,7 +49,7 @@ Pick `status` from the list, then type `done`: **Beta** is selected, and **Delta
 
 The File explorer can filter its rows. **Select files matching the filter** selects every file the filter shows, those inside collapsed folders included. It is available only while the filter is set.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Filter the File explorer to roadmap
 ---
@@ -58,7 +58,7 @@ await require('/demoSetup.ts').filterExplorer(app, 'roadmap');
 
 Manual equivalent: type `roadmap` into the filter field at the top of the File explorer.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Select the files matching the filter
 ---
@@ -69,7 +69,7 @@ Manual equivalent: run `Explorer Multi-Select: Select files matching the filter`
 
 **Roadmap** and **Old roadmap** are now selected. Clear the filter and they stay selected:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear the filter
 ---
@@ -80,7 +80,7 @@ Manual equivalent: empty the filter field.
 
 ## Invert
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Invert the selection
 ---
@@ -91,7 +91,7 @@ Manual equivalent: run `Explorer Multi-Select: Invert selection` from the Comman
 
 Every row the File explorer shows that was not selected now is, and the rows that were selected are not.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear the rule selection
 ---

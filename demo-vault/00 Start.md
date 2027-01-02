@@ -8,7 +8,7 @@ Selecting several files and folders in Obsidian's File explorer is hard: core of
 
 Below this paragraph is a **code button** — a captioned rectangle. It is not a picture of a button: **clicking it runs the code**, and the result appears underneath it. The `</>` toggle beside the caption reveals the code it runs, so nothing here is a black box.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Select everything in the fruit folder
 ---
@@ -19,7 +19,7 @@ The File explorer on the left now has four rows highlighted in `Materials/01 Sel
 
 Every button in this vault also states its **manual equivalent**, so you learn the real steps rather than depending on the buttons.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Clear the selection
 ---

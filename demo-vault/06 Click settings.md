@@ -6,7 +6,7 @@ Two settings change what a mouse click does in the File explorer. Both are off b
 
 Core selects with Alt-click (Option-click on macOS), and opens a new tab on Ctrl-click (Cmd-click). Most file managers use Ctrl/Cmd-click to select. With `shouldToggleSelectionOnCtrlOrCommandClick` on, Ctrl/Cmd-click adds a row to the selection or takes it out, and opens nothing. A middle-click still opens a new tab.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn Ctrl/Cmd-click toggling on
 ---
@@ -21,7 +21,7 @@ Now Ctrl-click (Cmd-click) **Apple** and **Cherry** in `Materials/01 Selection m
 
 Core clears the selection on every plain click, so you cannot look at the selected files one by one. With `shouldKeepSelectionOnClick` on, a plain click opens the file and keeps the selection. Click empty space or press `Esc` to clear it.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn the sticky selection on
 ---
@@ -34,7 +34,7 @@ With **Apple** and **Cherry** still selected, click **Banana**. It opens, and th
 
 ## Put them back
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset both click settings
 ---

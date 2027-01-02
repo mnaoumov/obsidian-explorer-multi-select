@@ -100,7 +100,7 @@ export function pollStage({ app, notePath, stage }: CommonArguments & StageInput
     const leaf = app.workspace.getLeavesOfType('markdown').find((markdownLeaf) => markdownLeaf.getViewState().state?.['file'] === path);
     const previewEl = leaf?.view.containerEl.querySelector('.markdown-preview-view');
     // Until `CodeScript Toolkit` has rendered a button, its fence shows as a plain code block.
-    return !!previewEl?.querySelector('h1') && !previewEl.querySelector('code.language-code-button');
+    return !!previewEl?.querySelector('h1') && !previewEl.querySelector('code.language-codescript-toolkit-button');
   }
 }
 

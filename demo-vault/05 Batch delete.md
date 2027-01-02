@@ -8,7 +8,7 @@ The single confirmation answers the Delete key (`Cmd+Backspace` on macOS), the *
 
 The first button creates three throwaway notes in `Materials/05 Batch delete` and selects them, so you never delete anything you wanted to keep.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Create three notes to delete and select them
 ---
@@ -17,7 +17,7 @@ await require('/demoSetup.ts').createAndSelectNotesToDelete(app);
 
 Manual equivalent: create a few notes in a folder, then Alt-click (Option-click on macOS) each one.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Delete the selection
 ---

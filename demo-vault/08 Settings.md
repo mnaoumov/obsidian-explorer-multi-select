@@ -17,7 +17,7 @@ Find them in Obsidian under **Settings → Community plugins → `Explorer Multi
 
 Turn the long-press off without leaving this note. The change applies live, so there is no reload.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn the long-press off
 ---
@@ -28,7 +28,7 @@ Manual equivalent: turn off **Long-press enters selection mode** in the settings
 
 When you are done, put every setting back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset every setting
 ---

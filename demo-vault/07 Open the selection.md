@@ -15,7 +15,7 @@ The items are in core's menu, so they also show under **More actions** in [01 Se
 
 The first button selects three notes and the **Fruit basket** folder in `Materials/01 Selection mode`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Select three notes and a folder
 ---
@@ -24,7 +24,7 @@ await require('/demoSetup.ts').selectPaths(app, ['Materials/01 Selection mode/Ap
 
 Manual equivalent: Alt-click (Option-click on macOS) [Apple](<./Materials/01 Selection mode/Apple.md>), [Banana](<./Materials/01 Selection mode/Banana.md>), [Cherry](<./Materials/01 Selection mode/Cherry.md>) and the **Fruit basket** folder.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show the menu for the selection
 ---
